@@ -48,7 +48,7 @@
     <xsl:if test="$guidance">
       <xsl:variable name="title" select="mirguidancepanel:non-empty-or-else(
         mirguidancepanel:label($guidance/title/label, $CurrentLang, $DefaultLang), $object-id)" />
-      <xsl:variable name="bref-base" select="mirguidancepanel:rel-path-segment($guidance/@bref-base)" />
+      <xsl:variable name="base" select="normalize-space($guidance/@base)" />
       <xsl:where-populated>
         <div class="mir-guidance-banner mb-3 text-center">
           <xsl:for-each select="mirguidancepanel:select-one($guidance/banners, 'banner', $CurrentLang)">
@@ -58,7 +58,7 @@
               <xsl:with-param name="main-file" select="$main-file" />
               <xsl:with-param name="banner" select="." />
               <xsl:with-param name="title" select="$title" />
-              <xsl:with-param name="bref-base" select="$bref-base" />
+              <xsl:with-param name="base" select="$base" />
             </xsl:call-template>
           </xsl:for-each>
         </div>
@@ -72,7 +72,7 @@
               <xsl:with-param name="main-file" select="$main-file" />
               <xsl:with-param name="about-button" select="." />
               <xsl:with-param name="title" select="$title" />
-              <xsl:with-param name="bref-base" select="$bref-base" />
+              <xsl:with-param name="base" select="$base" />
             </xsl:call-template>
           </xsl:for-each>
           <xsl:if test="normalize-space($marketing-url)">
@@ -99,7 +99,7 @@
                   <xsl:with-param name="derivate-id" select="$derivate-id" />
                   <xsl:with-param name="main-file" select="$main-file" />
                   <xsl:with-param name="item" select="." />
-                  <xsl:with-param name="bref-base" select="$bref-base" />
+                  <xsl:with-param name="base" select="$base" />
                 </xsl:call-template>
               </xsl:for-each>
               <xsl:if test="mirguidancepanel:is-enabled('RSS')">
@@ -130,13 +130,13 @@
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="banner" as="element(banner)" />
     <xsl:param name="title" as="xs:string" />
-    <xsl:param name="bref-base" as="xs:string" />
+    <xsl:param name="base" as="xs:string" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($banner, 'link', $CurrentLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $bref-base, concat($WebApplicationBaseURL, 'receive/', $object-id))" />
+      $WebApplicationBaseURL, $base, concat($WebApplicationBaseURL, 'receive/', $object-id))" />
     <xsl:variable name="image" select="mirguidancepanel:select-one($banner, 'image', $CurrentLang)" />
-    <xsl:variable name="src" select="mirguidancepanel:choose-images-src($derivate-id, $main-file, $image,
-      $WebApplicationBaseURL, $bref-base, '')" />
+    <xsl:variable name="src" select="mirguidancepanel:choose-image-src($derivate-id, $main-file, $image,
+      $WebApplicationBaseURL, $base, '')" />
     <xsl:variable name="alt" select="mirguidancepanel:non-empty-or-else(normalize-space($image/@alt), $title)" />
     <xsl:choose>
       <xsl:when test="$href">
@@ -163,14 +163,14 @@
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="about-button" as="element(about-button)" />
     <xsl:param name="title" as="xs:string" />
-    <xsl:param name="bref-base" as="xs:string" />
+    <xsl:param name="base" as="xs:string" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($about-button, 'link', $CurrentLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $bref-base, '')" />
+      $WebApplicationBaseURL, $base, '')" />
     <xsl:variable name="mode" select="($about-button/@mode, 'genre')[1]" />
     <xsl:variable name="mods" select="$mycoreobject/metadata//mods:mods" />
-    <xsl:variable name="modsGenre" select="substring-after($mods/mods:genre[@type='intern']/@valueURI,'#')" />
-    <xsl:variable name="genre" select="mirguidancepanel:non-empty-or-else(about-button/@genre, $modsGenre)" />
+    <xsl:variable name="mods-genre" select="substring-after($mods/mods:genre[@type='intern']/@valueURI,'#')[1]" />
+    <xsl:variable name="genre" select="mirguidancepanel:non-empty-or-else($about-button/@genre, $mods-genre)" />
     <xsl:variable name="label">
       <xsl:value-of select="mcri18n:translate('mir.guidancePanel.about')" />
       <xsl:choose>
@@ -186,10 +186,20 @@
     </xsl:variable>
     <xsl:variable name="type" select="($about-button/@type, 'primary')[1]" />
     <div class="mir-guidance-button-about mb-1">
-      <a href="{$href}" class="btn btn-{$type} w-100{if ($href) then '' else ' disabled'}">
-        <i class="fas fa-info-circle" aria-hidden="true" />
-        <xsl:value-of select="concat(' ', $label)" />
-      </a>
+      <xsl:choose>
+        <xsl:when test="$href">
+          <a href="{$href}" class="btn btn-{$type} w-100">
+            <i class="fas fa-info-circle" aria-hidden="true" />
+            <xsl:value-of select="concat(' ', $label)" />
+          </a>
+        </xsl:when>
+        <xsl:otherwise>
+          <span class="btn btn-{$type} w-100 disabled">
+            <i class="fas fa-info-circle" aria-hidden="true" />
+            <xsl:value-of select="concat(' ', $label)" />
+          </span>
+        </xsl:otherwise>
+      </xsl:choose>
     </div>
   </xsl:template>
 
@@ -199,10 +209,20 @@
     <xsl:variable name="type" select="($marketing-button/@type, 'primary')[1]" />
     <xsl:variable name="href" select="normalize-space($marketing-url)" />
     <div class="mir-guidance-button-marketing mb-1">
-      <a href="{$href}" class="btn btn-{$type} w-100{if ($href) then '' else ' disabled'}">
-        <i class="fas fa-shopping-cart" aria-hidden="true" />
-        <xsl:value-of select="concat(' ', mcri18n:translate('mir.guidancePanel.buyPrintedCopy'))" />
-      </a>
+      <xsl:choose>
+        <xsl:when test="$href">
+          <a href="{$href}" class="btn btn-{$type} w-100">
+            <i class="fas fa-shopping-cart" aria-hidden="true" />
+            <xsl:value-of select="concat(' ', mcri18n:translate('mir.guidancePanel.buyPrintedCopy'))" />
+          </a>
+        </xsl:when>
+        <xsl:otherwise>
+          <span class="btn btn-{$type} w-100 disabled">
+            <i class="fas fa-shopping-cart" aria-hidden="true" />
+            <xsl:value-of select="concat(' ', mcri18n:translate('mir.guidancePanel.buyPrintedCopy'))" />
+          </span>
+        </xsl:otherwise>
+      </xsl:choose>
     </div>
   </xsl:template>
 
@@ -235,26 +255,24 @@
     <xsl:param name="derivate-id" as="xs:string" />
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="item" as="element(item)" />
-    <xsl:param name="bref-base" as="xs:string" />
+    <xsl:param name="base" as="xs:string" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($item, 'link', $CurrentLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $bref-base, '')" />
+      $WebApplicationBaseURL, $base, '')" />
     <xsl:variable name="label" select="mirguidancepanel:non-empty-or-else(
       mirguidancepanel:label($item/label, $CurrentLang, $DefaultLang), 'n/a')" />
-    <xsl:if test="normalize-space($label)">
-      <li>
-        <xsl:choose>
-          <xsl:when test="$href">
-            <a href="{$href}">
-              <xsl:value-of select="$label" />
-            </a>
-          </xsl:when>
-          <xsl:otherwise>
+    <li>
+      <xsl:choose>
+        <xsl:when test="$href">
+          <a href="{$href}">
             <xsl:value-of select="$label" />
-          </xsl:otherwise>
-        </xsl:choose>
-      </li>
-    </xsl:if>
+          </a>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="$label" />
+        </xsl:otherwise>
+      </xsl:choose>
+    </li>
   </xsl:template>
 
   <xsl:template name="render-guidance-panel-rss-item">
