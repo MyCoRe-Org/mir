@@ -36,7 +36,7 @@
 
   <!-- returns the fallback if the value is empty -->
   <xsl:function name="mirguidancepanel:non-empty-or-else" as="xs:string">
-    <xsl:param name="value" as="xs:string" />
+    <xsl:param name="value" as="xs:string?" />
     <xsl:param name="fallback" as="xs:string" />
     <xsl:sequence select="($value[.], $fallback)[1]" />
   </xsl:function>
@@ -78,7 +78,7 @@
 
   <!--
     normalizes and removes leading slash, so the value can be appended to, for example $WebApplicationBaseURL
-    and adds trailing slash, so another rel-p[ath can be appended
+    and adds trailing slash, so another rel-path or-rel-path-segment can be appended
   -->
   <xsl:function name="mirguidancepanel:rel-path-segment" as="xs:string">
     <xsl:param name="path" as="xs:string?" />
@@ -86,7 +86,10 @@
     <xsl:variable name="rel-path-segment">
       <xsl:if test="$normalized-path">
         <xsl:choose>
-          <xsl:when test="starts-with($normalized-path, '/') and string-length($normalized-path) gt 1">
+          <xsl:when test="$normalized-path='/'">
+            <xsl:value-of select="''" />
+          </xsl:when>
+          <xsl:when test="starts-with($normalized-path, '/')">
             <xsl:value-of select="substring($normalized-path, 2)" />
           </xsl:when>
           <xsl:otherwise>
@@ -104,9 +107,9 @@
   <!--
     choose the href for a link element, considering, in order:
     - the href-attribute as an absolute URL
-    - the bref-attribute as a relative URL in conjunction with the base URL provided as web-application-base-url
-      and the base path provided as bref-base
-    - the ref-attribute as a relative URL in conjunction with the base URL provided as web-application-base-url
+    - the bref-attribute as a relative URL in conjunction with the base URL provided as base-url
+      and the base path provided as base
+    - the ref-attribute as a relative URL in conjunction with the base URL provided as base-url
     - the file attribute for a file of the derivate in conjunction with the MCRDerivateContentTransformerServlet
     - the default value provided as default
   -->
@@ -114,84 +117,88 @@
     <xsl:param name="derivate-id" as="xs:string" />
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="link" as="element(link)?" />
-    <xsl:param name="web-application-base-url" as="xs:string" />
-    <xsl:param name="bref-base" as="xs:string" />
+    <xsl:param name="base-url" as="xs:string" />
+    <xsl:param name="base-path" as="xs:string" />
     <xsl:param name="default" as="xs:string" />
-    <xsl:if test="count(($link/@href, $link/@bref, $link/@ref, $link/@file)) gt 1">
-      <xsl:message terminate="no" expand-text="yes">
-        Warning: Element link in file {$derivate-id}/{$main-file} has conflicting attributes:
-        {string-join(($link/@href, $link/@bref, $link/@ref, $link/@file)
-        /concat(name(), '=&quot;', normalize-space(.), '&quot;'), ' / ')}
-      </xsl:message>
-    </xsl:if>
-    <xsl:variable name="href">
-      <xsl:choose>
-        <xsl:when test="$link/@href">
-          <xsl:value-of select="$link/@href" />
-        </xsl:when>
-        <xsl:when test="$link/@bref">
-          <xsl:value-of
-            select="concat($web-application-base-url, $bref-base, mirguidancepanel:rel-path($link/@bref))" />
-        </xsl:when>
-        <xsl:when test="$link/@ref">
-          <xsl:value-of select="concat($web-application-base-url, mirguidancepanel:rel-path($link/@ref))" />
-        </xsl:when>
-        <xsl:when test="$link/@file">
-          <xsl:variable name="servlet-path" select="'servlets/MCRDerivateContentTransformerServlet/'" />
-          <xsl:value-of select="concat($web-application-base-url, $servlet-path, $derivate-id, '/', $link/@file)" />
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:value-of select="$default" />
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:variable>
-    <xsl:sequence select="(normalize-space($href))" />
+    <xsl:sequence select="(mirguidancepanel:extract-url($derivate-id, $main-file, $link,
+     $base-url, 'MCRDerivateContentTransformerServlet', $base-path, $default))" />
   </xsl:function>
 
   <!--
     choose the src for an image element, considering, in order:
     - the href-attribute as an absolute URL
-    - the bref-attribute as a relative URL in conjunction with the base URL provided as web-application-base-url
-      and the base path provided as bref-base
-    - the ref-attribute as a relative URL in conjunction with the base URL provided as web-application-base-url
+    - the bref-attribute as a relative URL in conjunction with the base URL provided as base-url
+      and the base path provided as base
+    - the ref-attribute as a relative URL in conjunction with the base URL provided as base-url
     - the file attribute for a file of the derivate in conjunction with the MCRFileNodeServlet
     - the default value provided as default
   -->
-  <xsl:function name="mirguidancepanel:choose-images-src" as="xs:string">
+  <xsl:function name="mirguidancepanel:choose-image-src" as="xs:string">
     <xsl:param name="derivate-id" as="xs:string" />
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="image" as="element(image)?" />
-    <xsl:param name="web-application-base-url" as="xs:string" />
-    <xsl:param name="bref-base" as="xs:string" />
+    <xsl:param name="base-url" as="xs:string" />
+    <xsl:param name="base-path" as="xs:string" />
     <xsl:param name="default" as="xs:string" />
-    <xsl:if test="count(($image/@href, $image/@bref, $image/@ref, $image/@file)) gt 1">
+    <xsl:sequence select="(mirguidancepanel:extract-url($derivate-id, $main-file, $image,
+     $base-url, 'MCRFileNodeServlet', $base-path, $default))" />
+  </xsl:function>
+
+  <xsl:function name="mirguidancepanel:extract-url" as="xs:string" visibility="private">
+    <xsl:param name="derivate-id" as="xs:string" />
+    <xsl:param name="main-file" as="xs:string" />
+    <xsl:param name="element" as="element()?" />
+    <xsl:param name="base-url" as="xs:string" />
+    <xsl:param name="servlet-name" as="xs:string" />
+    <xsl:param name="base-path" as="xs:string" />
+    <xsl:param name="default" as="xs:string" />
+    <xsl:if test="count(($element/@href, $element/@bref, $element/@ref, $element/@file)) gt 1">
       <xsl:message terminate="no" expand-text="yes">
-        Warning: Element image in file {$derivate-id}/{$main-file} has conflicting attributes:
-        {string-join(($image/@href, $image/@bref, $image/@ref, $image/@file)
+        Warning: Element {name($element)} in file {$derivate-id}/{$main-file} has conflicting attributes:
+        {string-join(($element/@href, $element/@bref, $element/@ref, $element/@file)
         /concat(name(), '=&quot;', normalize-space(.), '&quot;'), ' / ')}.
       </xsl:message>
     </xsl:if>
-    <xsl:variable name="src">
+    <xsl:variable name="url">
       <xsl:choose>
-        <xsl:when test="$image/@href">
-          <xsl:value-of select="$image/@href" />
+        <xsl:when test="$element/@href">
+          <xsl:value-of select="normalize-space($element/@href)" />
         </xsl:when>
-        <xsl:when test="$image/@bref">
-          <xsl:value-of select="concat($web-application-base-url, $bref-base, $image/@bref)" />
+        <xsl:when test="$element/@bref">
+          <xsl:variable name="bref" select="normalize-space($element/@bref)" />
+          <xsl:variable name="path" select="concat(mirguidancepanel:rel-path-segment(normalize-space($base-path)),
+            mirguidancepanel:rel-path($bref))" />
+          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
         </xsl:when>
-        <xsl:when test="$image/@ref">
-          <xsl:value-of select="concat($web-application-base-url, $image/@ref)" />
+        <xsl:when test="$element/@ref">
+          <xsl:variable name="ref" select="normalize-space($element/@ref)" />
+          <xsl:variable name="path" select="mirguidancepanel:rel-path($ref)" />
+          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
         </xsl:when>
-        <xsl:when test="$image/@file">
-          <xsl:variable name="servlet-path" select="'servlets/MCRFileNodeServlet/'" />
-          <xsl:value-of select="concat($web-application-base-url, $servlet-path, $derivate-id, '/', $image/@file)" />
+        <xsl:when test="$element/@file">
+          <xsl:variable name="servlet-path" select="concat('servlets/', $servlet-name, '/')" />
+          <xsl:variable name="file" select="normalize-space($element/@file)" />
+          <xsl:variable name="path" select="concat($servlet-path, $derivate-id, '/',
+            mirguidancepanel:rel-path($file))" />
+          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
         </xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="$default" />
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:sequence select="(normalize-space($src))" />
+    <xsl:sequence select="$url" />
+  </xsl:function>
+
+  <xsl:function name="mirguidancepanel:encode-url" as="xs:string" visibility="private">
+    <xsl:param name="base-url" as="xs:string" />
+    <xsl:param name="path" as="xs:string" />
+    <xsl:sequence select="concat($base-url, mirguidancepanel:encode-path($path))"/>
+  </xsl:function>
+
+  <xsl:function name="mirguidancepanel:encode-path" as="xs:string" visibility="private">
+    <xsl:param name="path" as="xs:string" />
+    <xsl:sequence select="string-join(tokenize($path, '/') ! encode-for-uri(.), '/')"/>
   </xsl:function>
 
 </xsl:stylesheet>
