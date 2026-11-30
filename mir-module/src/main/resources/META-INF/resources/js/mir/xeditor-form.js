@@ -55,6 +55,9 @@ $(document).ready(function () {
     }
 
     function addDatePicker(elm, startView, clockIsActivated, format) {
+        if ($(elm).length === 0) {
+            return;
+        }
         $(elm).attr(DATE_PICKER_FORMAT_ATTRIBUTE, format);
         var datePicker = $(elm).datepicker({
             format: {
