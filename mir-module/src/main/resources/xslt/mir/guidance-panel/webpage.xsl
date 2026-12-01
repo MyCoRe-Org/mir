@@ -36,9 +36,8 @@
 
   <xsl:template name="render-webpage-guidance-panel">
     <xsl:if test="$MCRObjectID and $MCRDerivateID">
-      <xsl:call-template name="render-guidance-panel">
+      <xsl:call-template name="render-guidance-panels">
         <xsl:with-param name="object-id" select="$MCRObjectID" />
-        <xsl:with-param name="derivate-id" select="$MCRDerivateID" />
       </xsl:call-template>
     </xsl:if>
   </xsl:template>
