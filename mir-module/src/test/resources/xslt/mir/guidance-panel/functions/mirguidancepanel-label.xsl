@@ -11,9 +11,40 @@
   <xsl:param name="current-lang" />
   <xsl:param name="default-lang" />
 
-  <xsl:template match="/test-label">
-    <result>
-      <xsl:value-of select="mirguidancepanel:label(label, $current-lang, $default-lang)" />
-    </result>
+  <xsl:template match="/">
+
+    <xsl:variable name="no-labels" as="element(label)*" />
+
+    <xsl:variable name="labels" as="element(label)*">
+      <xsl:element name="label">
+        <xsl:attribute name="xml:lang" select="'fr'" />
+        <xsl:value-of select="'Revue'" />
+      </xsl:element>
+      <xsl:element name="label">
+        <xsl:attribute name="xml:lang" select="'de'" />
+        <xsl:value-of select="'Zeitschrift'" />
+      </xsl:element>
+      <xsl:element name="label">
+        <xsl:attribute name="xml:lang" select="'en'" />
+        <xsl:value-of select="'Journal'" />
+      </xsl:element>
+    </xsl:variable>
+
+    <results>
+      <current-language
+        actual="{mirguidancepanel:label($labels, 'en', 'de')}"
+        expected="Journal" />
+      <fallback-to-default-language
+        actual="{mirguidancepanel:label($labels, 'es', 'de')}"
+        expected="Zeitschrift" />
+      <fallback-to-first-language
+        actual="{mirguidancepanel:label($labels, 'es', 'it')}"
+        expected="Revue" />
+      <no-labels
+        actual="{mirguidancepanel:label($no-labels, 'es', 'it')}"
+        expected="" />
+    </results>
+
   </xsl:template>
+
 </xsl:stylesheet>

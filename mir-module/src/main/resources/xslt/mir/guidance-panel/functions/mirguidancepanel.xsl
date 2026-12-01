@@ -26,7 +26,9 @@
       and mcracl:check-permission($id, 'read')" />
   </xsl:function>
 
-  <!-- label in the current language, falls back to the default language and then to the first label -->
+  <!--
+    label in the current language, falls back to the default language and then to the first label
+  -->
   <xsl:function name="mirguidancepanel:label" as="xs:string">
     <xsl:param name="labels" as="element(label)*" />
     <xsl:param name="current-lang" as="xs:string" />
@@ -34,14 +36,38 @@
     <xsl:sequence select="string(($labels[lang($current-lang)], $labels[lang($default-lang)], $labels)[1])" />
   </xsl:function>
 
-  <!-- returns the fallback if the value is empty -->
+  <!--
+    title in the current language, falls back to the default language and then to the first title, then the default
+   -->
+  <xsl:function name="mirguidancepanel:title" as="xs:string">
+    <xsl:param name="guidance" as="element(guidance)" />
+    <xsl:param name="current-lang" as="xs:string" />
+    <xsl:param name="default-lang" as="xs:string" />
+    <xsl:param name="default" as="xs:string" />
+    <xsl:variable name="title" select="mirguidancepanel:label($guidance/title/label, $current-lang, $default-lang)" />
+    <xsl:sequence select="mirguidancepanel:non-empty-or-else($title, $default)" />
+  </xsl:function>
+
+  <!--
+    base-path, falls back to the empty string
+  -->
+  <xsl:function name="mirguidancepanel:base-path" as="xs:string">
+    <xsl:param name="guidance" as="element(guidance)" />
+    <xsl:sequence select="normalize-space($guidance/@base)" />
+  </xsl:function>
+
+  <!--
+    returns the fallback if the value is empty
+  -->
   <xsl:function name="mirguidancepanel:non-empty-or-else" as="xs:string">
     <xsl:param name="value" as="xs:string?" />
     <xsl:param name="fallback" as="xs:string" />
     <xsl:sequence select="($value[.], $fallback)[1]" />
   </xsl:function>
 
-  <!-- select first child element with given name and, preferably, current language or no language -->
+  <!--
+    select first child element with given name and, preferably, current language or no language
+  -->
   <xsl:function name="mirguidancepanel:select-one" as="element()?">
     <xsl:param name="base" as="element()?" />
     <xsl:param name="name" as="xs:string" />
@@ -49,7 +75,9 @@
     <xsl:sequence select="($base/*[name()=$name][lang($current-lang)], $base/*[name()=$name][not(@xml:lang)])[1]" />
   </xsl:function>
 
-  <!-- select child elements with given name and current language or no language -->
+  <!--
+    select child elements with given name and current language or no language
+  -->
   <xsl:function name="mirguidancepanel:select-all" as="element()*">
     <xsl:param name="base" as="element()?" />
     <xsl:param name="name" as="xs:string" />
@@ -57,7 +85,9 @@
     <xsl:sequence select="($base/*[name()=$name][lang($current-lang)] | $base/*[name()=$name][not(@xml:lang)])" />
   </xsl:function>
 
-  <!-- normalizes and removes leading slash, so the value can be appended to, for example $WebApplicationBaseURL -->
+  <!--
+   normalizes and removes leading slash, so the value can be appended to, for example $WebApplicationBaseURL
+  -->
   <xsl:function name="mirguidancepanel:rel-path" as="xs:string">
     <xsl:param name="path" as="xs:string?" />
     <xsl:variable name="normalized-path" select="normalize-space($path)" />
@@ -73,7 +103,7 @@
         </xsl:choose>
       </xsl:if>
     </xsl:variable>
-    <xsl:sequence select="($rel-path)" />
+    <xsl:sequence select="$rel-path" />
   </xsl:function>
 
   <!--
@@ -101,7 +131,7 @@
         </xsl:if>
       </xsl:if>
     </xsl:variable>
-    <xsl:sequence select="($rel-path-segment)" />
+    <xsl:sequence select="$rel-path-segment" />
   </xsl:function>
 
   <!--
@@ -120,8 +150,8 @@
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
     <xsl:param name="default" as="xs:string" />
-    <xsl:sequence select="(mirguidancepanel:extract-url($derivate-id, $main-file, $link,
-     $base-url, 'MCRDerivateContentTransformerServlet', $base-path, $default))" />
+    <xsl:sequence select="mirguidancepanel:extract-url($derivate-id, $main-file, $link,
+     $base-url, 'MCRDerivateContentTransformerServlet', $base-path, $default)" />
   </xsl:function>
 
   <!--
@@ -140,8 +170,8 @@
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
     <xsl:param name="default" as="xs:string" />
-    <xsl:sequence select="(mirguidancepanel:extract-url($derivate-id, $main-file, $image,
-     $base-url, 'MCRFileNodeServlet', $base-path, $default))" />
+    <xsl:sequence select="mirguidancepanel:extract-url($derivate-id, $main-file, $image,
+     $base-url, 'MCRFileNodeServlet', $base-path, $default)" />
   </xsl:function>
 
   <xsl:function name="mirguidancepanel:extract-url" as="xs:string" visibility="private">
