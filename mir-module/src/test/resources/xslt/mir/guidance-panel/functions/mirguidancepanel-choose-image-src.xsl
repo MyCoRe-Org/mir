@@ -38,6 +38,17 @@
           $image-with-href-attribute, $base-url, $base-path, $default)}"
         expected="{$href}" />
 
+      <xsl:variable name="href-robustness" select="' http://localhost:8080/href?query=%3F#fragment'" />
+      <xsl:variable name="image-with-href-attribute-robustness" as="element()">
+        <xsl:element name="image">
+          <xsl:attribute name="href" select="$href-robustness" />
+        </xsl:element>
+      </xsl:variable>
+      <image-with-href-attribute-robustness
+        actual="{mirguidancepanel:choose-image-src($derivate-id, $main-file,
+          $image-with-href-attribute-robustness, $base-url, $base-path, $default)}"
+        expected="{normalize-space($href-robustness)}" />
+
       <xsl:variable name="image-with-bref-attribute" as="element()">
         <xsl:element name="image">
           <xsl:attribute name="bref" select="'foo/bar'" />
@@ -50,13 +61,13 @@
 
       <xsl:variable name="image-with-bref-attribute-robustness" as="element()">
         <xsl:element name="image">
-          <xsl:attribute name="bref" select="' /foo#23/bar#42'" />
+          <xsl:attribute name="bref" select="' /foo?query=%3F#fragment'" />
         </xsl:element>
       </xsl:variable>
       <image-with-bref-attribute-robustness
         actual="{mirguidancepanel:choose-image-src($derivate-id, $main-file,
-          $image-with-bref-attribute-robustness, $base-url, ' /base#7', $default)}"
-        expected="{concat($base-url,'base%237/foo%2323/bar%2342')}" />
+          $image-with-bref-attribute-robustness, $base-url, ' /base%23', $default)}"
+        expected="{concat($base-url,'base%23/foo?query=%3F#fragment')}" />
 
       <xsl:variable name="image-with-ref-attribute" as="element()">
         <xsl:element name="image">
@@ -70,33 +81,33 @@
 
       <xsl:variable name="image-with-ref-attribute-robustness" as="element()">
         <xsl:element name="image">
-          <xsl:attribute name="ref" select="' /foo#23/bar#42 '" />
+          <xsl:attribute name="ref" select="' /foo?query=%3F#fragment '" />
         </xsl:element>
       </xsl:variable>
       <image-with-ref-attribute-robustness
         actual="{mirguidancepanel:choose-image-src($derivate-id, $main-file,
           $image-with-ref-attribute-robustness, $base-url, $base-path, $default)}"
-        expected="{concat($base-url, 'foo%2323/bar%2342')}" />
+        expected="{concat($base-url, 'foo?query=%3F#fragment')}" />
 
       <xsl:variable name="image-with-file-attribute" as="element()">
         <xsl:element name="image">
-          <xsl:attribute name="file" select="'foo/bar.xml'" />
+          <xsl:attribute name="file" select="'foo/bar.png'" />
         </xsl:element>
       </xsl:variable>
       <image-with-file-attribute
         actual="{mirguidancepanel:choose-image-src($derivate-id, $main-file,
           $image-with-file-attribute, $base-url, $base-path, $default)}"
-        expected="{concat($base-url, $servlet-path, $derivate-id,'/foo/bar.xml')}" />
+        expected="{concat($base-url, $servlet-path, $derivate-id,'/foo/bar.png')}" />
 
       <xsl:variable name="image-with-file-attribute-robustness" as="element()">
         <xsl:element name="image">
-          <xsl:attribute name="file" select="' /foo#23/bar#42.xml '" />
+          <xsl:attribute name="file" select="' /foo#23/bar#42.png '" />
         </xsl:element>
       </xsl:variable>
       <image-with-file-attribute-robustness
         actual="{mirguidancepanel:choose-image-src($derivate-id, $main-file,
           $image-with-file-attribute-robustness, $base-url, $base-path, $default)}"
-        expected="{concat($base-url, $servlet-path, $derivate-id,'/foo%2323/bar%2342.xml')}" />
+        expected="{concat($base-url, $servlet-path, $derivate-id,'/foo%2323/bar%2342.png')}" />
 
     </results>
   </xsl:template>
