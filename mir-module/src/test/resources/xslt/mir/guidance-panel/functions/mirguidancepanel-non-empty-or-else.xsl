@@ -9,17 +9,19 @@
   <xsl:include href="resource:xslt/mir/guidance-panel/functions/mirguidancepanel.xsl" />
 
   <xsl:template match="/">
+
     <results>
       <empty-sequence
         actual="{mirguidancepanel:non-empty-or-else((),'fallback')}"
         expected="fallback" />
       <empty-string
         actual="{mirguidancepanel:non-empty-or-else('','fallback')}"
-        expected="fallback" />>
+        expected="fallback" />
       <non-empty-string
         actual="{mirguidancepanel:non-empty-or-else('string','fallback')}"
         expected="string" />
     </results>
+
   </xsl:template>
 
 </xsl:stylesheet>

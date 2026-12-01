@@ -9,6 +9,7 @@
   <xsl:include href="resource:xslt/mir/guidance-panel/functions/mirguidancepanel.xsl" />
 
   <xsl:template match="/">
+
     <results>
       <empty-sequence
         actual="{mirguidancepanel:rel-path-segment(())}"
@@ -18,7 +19,7 @@
         expected="" />
       <single-slash
         actual="{mirguidancepanel:rel-path-segment('/')}"
-        expected="" />>
+        expected="" />
       <no-slash
         actual="{mirguidancepanel:rel-path-segment('foo')}"
         expected="foo/" />
@@ -32,6 +33,7 @@
         actual="{mirguidancepanel:rel-path-segment('/foo/')}"
         expected="foo/" />
     </results>
+
   </xsl:template>
 
 </xsl:stylesheet>
