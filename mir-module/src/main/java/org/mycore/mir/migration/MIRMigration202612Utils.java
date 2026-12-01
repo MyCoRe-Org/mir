@@ -18,25 +18,26 @@
 
 package org.mycore.mir.migration;
 
-import java.io.IOException;
 import java.io.StringReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.stream.StreamSource;
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
+import javax.xml.validation.Validator;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jdom2.Document;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
-import org.jdom2.input.sax.XMLReaderXSDFactory;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 import org.jdom2.transform.JDOMResult;
@@ -60,6 +61,7 @@ import org.mycore.frontend.cli.MCRBasicCommands;
 import org.mycore.frontend.cli.annotation.MCRCommand;
 import org.mycore.frontend.cli.annotation.MCRCommandGroup;
 import org.mycore.resource.MCRResourceHelper;
+import org.xml.sax.SAXException;
 
 @MCRCommandGroup(name = "MIR migration 2026.12")
 public class MIRMigration202612Utils {
@@ -108,15 +110,27 @@ public class MIRMigration202612Utils {
             throw new MCRException("File " + derivateIdString + "/navigation.xml doesn't exist");
         }
 
+        Document navigationDocument;
+        try {
+            String navigationXml = Files.readString(navigationPath, StandardCharsets.UTF_8);
+            navigationDocument = new SAXBuilder().build(new StringReader(navigationXml));
+        } catch (JDOMException e) {
+            throw new MCRException("Parsing of " + derivateIdString + "/navigation.xml failed", e);
+        }
+
         String navigationXsdPath = "xsd/mir/migration/navigation.xsd";
         URL navigationXsdUrl = MCRResourceHelper.getResourceUrl(navigationXsdPath);
 
-        SAXBuilder builder = new SAXBuilder(new XMLReaderXSDFactory(navigationXsdUrl));
-        String navigationXml = Files.readString(navigationPath, StandardCharsets.UTF_8);
+        SchemaFactory schemafactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+        schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
+        schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+
+        Schema schema = schemafactory.newSchema(navigationXsdUrl);
+        Validator validator = schema.newValidator();
 
         try {
-            builder.build(new StringReader(navigationXml));
-        } catch (JDOMException e) {
+            validator.validate(new JDOMSource(navigationDocument));
+        } catch (SAXException e) {
             LOGGER.warn("Validation of {}/navigation.xml failed", derivateIdString, e);
         }
 
@@ -127,8 +141,8 @@ public class MIRMigration202612Utils {
 
     }
 
-    @MCRCommand(syntax = "migrate navigation derivate {0}", order = 20)
-    public static void migrateNavigationDerivate(String derivateIdString) {
+    @MCRCommand(syntax = "migrate navigation derivate {0} type", order = 20)
+    public static void migrateNavigationDerivateType(String derivateIdString) {
 
         MCRObjectID derivateId = MCRObjectID.getInstance(derivateIdString);
         MCRDerivate derivate = MCRMetadataManager.retrieveMCRDerivate(derivateId);
@@ -150,78 +164,47 @@ public class MIRMigration202612Utils {
 
     }
 
-    @MCRCommand(syntax = "select guidance derivates without guidance main document", order = 20)
-    public static List<String> selectGuidanceDerivatesWithoutGuidanceMainDocument() {
-        return List.of("select derivates with xpath /mycorederivate/derivate"
-            + "[internals/internal[@maindoc and @maindoc!='guidance.xml']]"
-            + "[classifications/classification[@classid='derivate_types' and @categid='guidance']]");
+    @MCRCommand(syntax = "select guidance derivates", order = 20)
+    public static void selectGuidanceDerivates() {
+        MCRCategoryID navigationCategoryId = new MCRCategoryID("derivate_types", "guidance");
+        MCRCategLinkService categoryLinkService = MCRCategLinkService.obtainInstance();
+        Collection<String> derivateIds = categoryLinkService.getLinksFromCategory(navigationCategoryId);
+        MCRBasicCommands.setSelectedValues(new ArrayList<>(derivateIds));
     }
 
-    @MCRCommand(syntax = "rename guidance derivate {0} main document", order = 20)
-    public static void renameGuidanceDerivateMainDocument(String derivateIdString) throws Exception {
-
-        MCRObjectID derivateId = MCRObjectID.getInstance(derivateIdString);
-        MCRDerivate derivate = MCRMetadataManager.retrieveMCRDerivate(derivateId);
+    @MCRCommand(syntax = "migrate guidance derivate {0} navigation document", order = 20)
+    public static void migrateGuidanceDerivateMainDocument(String derivateIdString) throws Exception {
 
         MCRPath navigationPath = MCRPath.getPath(derivateIdString, "navigation.xml");
         MCRPath guidancePath = MCRPath.getPath(derivateIdString, "guidance.xml");
 
         if (!Files.exists(navigationPath)) {
-            throw new MCRException("Cannot rename " + derivateIdString + "/navigation.xml to guidance.xml"
+            throw new MCRException("Cannot migrate " + derivateIdString + "/navigation.xml to guidance.xml"
                 + " because navigation.xml doesn't exist.");
         }
 
         if (Files.exists(guidancePath)) {
-            throw new MCRException("Cannot rename " + derivateIdString + "/navigation.xml to guidance.xml"
+            throw new MCRException("Cannot migrate " + derivateIdString + "/navigation.xml to guidance.xml"
                 + " because guidance.xml already exists.");
         }
 
-        try {
-            Files.move(navigationPath, guidancePath, StandardCopyOption.COPY_ATTRIBUTES);
-        } catch (IOException e) {
-            throw new MCRException("Failed to rename " + derivateIdString + "/navigation.xml to guidance.xml", e);
-        }
-
-        derivate.getDerivate().getInternals().setMainDoc("guidance.xml");
-        MCRMetadataManager.update(derivate);
-
-    }
-
-    @MCRCommand(syntax = "select guidance derivates with guidance main document", order = 20)
-    public static List<String> selectGuidanceDerivates() {
-        return List.of("select derivates with xpath /mycorederivate/derivate"
-            + "[internals/internal[@maindoc='guidance.xml']]"
-            + "[classifications/classification[@classid='derivate_types' and @categid='guidance']]");
-    }
-
-    @MCRCommand(syntax = "migrate guidance derivate {0} main document", order = 20)
-    public static void migrateGuidanceDerivateMainDocument(String derivateIdString) throws Exception {
-
-        MCRObjectID derivateId = MCRObjectID.getInstance(derivateIdString);
-        MCRDerivate derivate = MCRMetadataManager.retrieveMCRDerivate(derivateId);
-
-        String mainDoc = derivate.getDerivate().getInternals().getMainDoc();
-        if (!mainDoc.equals("guidance.xml")) {
-            throw new MCRException("Main document of derivate " + derivateIdString + " is not guidance.xml");
-        }
-
-        MCRPath guidancePath = MCRPath.getPath(derivateIdString, "guidance.xml");
-
-        String navigationXml = Files.readString(guidancePath, StandardCharsets.UTF_8);
+        LOGGER.info("Parsing file {}/navigation.xml", derivateIdString);
+        String navigationXml = Files.readString(navigationPath, StandardCharsets.UTF_8);
         Document navigationDocument = new SAXBuilder().build(new StringReader(navigationXml));
 
-        if (navigationDocument.getRootElement().getName().equals("guidance")) {
-            LOGGER.info("Main document of derivate {} appear to have already been migrated.", derivateIdString);
-            return;
+        if (!navigationDocument.getRootElement().getName().equals("item")) {
+            throw new MCRException("Content of " + derivateIdString + "/navigation.xml is not a navigation document.");
         }
 
-        Document guidanceDocument = transformGuidanceDerivateMainDocument(navigationDocument, derivateIdString);
+        Document guidanceDocument = transformNavigationDocument(navigationDocument, derivateIdString);
+
+        LOGGER.info("Writing file {}/guidqance.xml", derivateIdString);
         String guidanceXml = new XMLOutputter(Format.getPrettyFormat()).outputString(guidanceDocument);
         Files.writeString(guidancePath, guidanceXml, StandardCharsets.UTF_8);
 
     }
 
-    private static Document transformGuidanceDerivateMainDocument(Document xml, String derivateId) throws Exception {
+    private static Document transformNavigationDocument(Document xml, String derivateId) throws Exception {
 
         String xsltPath = "xslt/mir/migration/navigation2guidance.xsl";
         Source xslt = new StreamSource(MCRResourceHelper.getResourceAsStream(xsltPath));
@@ -235,6 +218,37 @@ public class MIRMigration202612Utils {
         JDOMResult result = new JDOMResult();
         transformer.transform(new JDOMSource(xml), result);
         return new Document(result.getResult());
+
+    }
+
+    @MCRCommand(syntax = "set guidance derivate {0} main document", order = 20)
+    public static void setGuidanceDerivateMainDocument(String derivateIdString) throws Exception {
+
+        MCRObjectID derivateId = MCRObjectID.getInstance(derivateIdString);
+        MCRDerivate derivate = MCRMetadataManager.retrieveMCRDerivate(derivateId);
+
+        MCRPath guidancePath = MCRPath.getPath(derivateIdString, "guidance.xml");
+
+        if (!Files.exists(guidancePath)) {
+            throw new MCRException("Cannot set " + derivateIdString + "/guidance.xml as main document"
+                + " because guidance.xml doesn't exist.");
+        }
+
+        derivate.getDerivate().getInternals().setMainDoc("guidance.xml");
+        MCRMetadataManager.update(derivate);
+
+    }
+
+    @MCRCommand(syntax = "delete guidance derivate {0} navigation document", order = 20)
+    public static void deleteGuidanceDerivateNavigationDocument(String derivateIdString) throws Exception {
+
+        MCRPath navigationPath = MCRPath.getPath(derivateIdString, "navigation.xml");
+
+        if (Files.exists(navigationPath)) {
+            LOGGER.info("Deleting file {}/navigation.xml", derivateIdString);
+            Files.delete(navigationPath);
+            LOGGER.info("Deleted file {}/navigation.xml", derivateIdString);
+        }
 
     }
 
@@ -252,7 +266,7 @@ public class MIRMigration202612Utils {
         }
 
         MCRCategLinkService categoryLinkService = MCRCategLinkService.obtainInstance();
-        if (!categoryLinkService.hasLink(navigationCategory)) {
+        if (categoryLinkService.hasLink(navigationCategory)) {
             LOGGER.info("Derivate type 'navigation' still has links");
             return;
         }
