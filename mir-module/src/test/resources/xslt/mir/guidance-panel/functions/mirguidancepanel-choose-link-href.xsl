@@ -38,6 +38,17 @@
           $link-with-href-attribute, $base-url, $base-path, $default)}"
         expected="{$href}" />
 
+      <xsl:variable name="href-robustness" select="' http://localhost:8080/href?query=%3F#fragment'" />
+      <xsl:variable name="link-with-href-attribute-robustness" as="element()">
+        <xsl:element name="link">
+          <xsl:attribute name="href" select="$href-robustness" />
+        </xsl:element>
+      </xsl:variable>
+      <link-with-href-attribute-robustness
+        actual="{mirguidancepanel:choose-link-href($derivate-id, $main-file,
+          $link-with-href-attribute-robustness, $base-url, $base-path, $default)}"
+        expected="{normalize-space($href-robustness)}" />
+
       <xsl:variable name="link-with-bref-attribute" as="element()">
         <xsl:element name="link">
           <xsl:attribute name="bref" select="'foo/bar'" />
@@ -50,13 +61,13 @@
 
       <xsl:variable name="link-with-bref-attribute-robustness" as="element()">
         <xsl:element name="link">
-          <xsl:attribute name="bref" select="' /foo#23/bar#42'" />
+          <xsl:attribute name="bref" select="' /foo?query=%3F#fragment'" />
         </xsl:element>
       </xsl:variable>
       <link-with-bref-attribute-robustness
         actual="{mirguidancepanel:choose-link-href($derivate-id, $main-file,
-          $link-with-bref-attribute-robustness, $base-url, ' /base#7', $default)}"
-        expected="{concat($base-url,'base%237/foo%2323/bar%2342')}" />
+          $link-with-bref-attribute-robustness, $base-url, ' /base%23', $default)}"
+        expected="{concat($base-url,'base%23/foo?query=%3F#fragment')}" />
 
       <xsl:variable name="link-with-ref-attribute" as="element()">
         <xsl:element name="link">
@@ -70,13 +81,13 @@
 
       <xsl:variable name="link-with-ref-attribute-robustness" as="element()">
         <xsl:element name="link">
-          <xsl:attribute name="ref" select="' /foo#23/bar#42 '" />
+          <xsl:attribute name="ref" select="' /foo?query=%3F#fragment '" />
         </xsl:element>
       </xsl:variable>
       <link-with-ref-attribute-robustness
         actual="{mirguidancepanel:choose-link-href($derivate-id, $main-file,
           $link-with-ref-attribute-robustness, $base-url, $base-path, $default)}"
-        expected="{concat($base-url, 'foo%2323/bar%2342')}" />
+        expected="{concat($base-url, 'foo?query=%3F#fragment')}" />
 
       <xsl:variable name="link-with-file-attribute" as="element()">
         <xsl:element name="link">

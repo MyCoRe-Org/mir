@@ -195,22 +195,18 @@
           <xsl:value-of select="normalize-space($element/@href)" />
         </xsl:when>
         <xsl:when test="$element/@bref">
-          <xsl:variable name="bref" select="normalize-space($element/@bref)" />
-          <xsl:variable name="path" select="concat(mirguidancepanel:rel-path-segment(normalize-space($base-path)),
-            mirguidancepanel:rel-path($bref))" />
-          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
+          <xsl:value-of select="concat($base-url,
+            mirguidancepanel:rel-path-segment($base-path),
+            mirguidancepanel:rel-path($element/@bref))" />
         </xsl:when>
         <xsl:when test="$element/@ref">
-          <xsl:variable name="ref" select="normalize-space($element/@ref)" />
-          <xsl:variable name="path" select="mirguidancepanel:rel-path($ref)" />
-          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
+          <xsl:value-of select="concat($base-url,
+            mirguidancepanel:rel-path($element/@ref))" />
         </xsl:when>
         <xsl:when test="$element/@file">
           <xsl:variable name="servlet-path" select="concat('servlets/', $servlet-name, '/')" />
-          <xsl:variable name="file" select="normalize-space($element/@file)" />
-          <xsl:variable name="path" select="concat($servlet-path, $derivate-id, '/',
-            mirguidancepanel:rel-path($file))" />
-          <xsl:value-of select="mirguidancepanel:encode-url($base-url, $path)" />
+          <xsl:value-of select="concat($base-url, $servlet-path, $derivate-id, '/',
+            mirguidancepanel:encode-path(mirguidancepanel:rel-path($element/@file)))" />
         </xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="$default" />
@@ -220,7 +216,9 @@
     <xsl:sequence select="$url" />
   </xsl:function>
 
-  <xsl:function name="mirguidancepanel:encode-url" as="xs:string" visibility="private">
+
+
+  <xsl:function name="mirguidancepanel:build-url" as="xs:string" visibility="private">
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="path" as="xs:string" />
     <xsl:sequence select="concat($base-url, mirguidancepanel:encode-path($path))"/>
