@@ -24,10 +24,11 @@
       <xsl:variable name="mycoreobject" select="mcrobject:get($object-id)/mycoreobject" />
       <xsl:variable name="derobjects" select="$mycoreobject/structure/derobjects/derobject" />
       <xsl:for-each select="$derobjects[classification[@classid='derivate_types'][@categid='guidance']]">
+      <xsl:variable name="derivate-id" select="string(@xlink:href)" />
         <xsl:call-template name="render-guidance-panel">
           <xsl:with-param name="mycoreobject" select="$mycoreobject" />
           <xsl:with-param name="object-id" select="$object-id" />
-          <xsl:with-param name="derivate-id" select="string(@xlink:href)" />
+          <xsl:with-param name="derivate-id" select="$derivate-id" />
           <xsl:with-param name="marketing-url" select="$marketing-url" />
         </xsl:call-template>
       </xsl:for-each>
