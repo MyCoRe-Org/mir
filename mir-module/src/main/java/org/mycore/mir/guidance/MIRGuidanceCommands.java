@@ -22,12 +22,15 @@ import java.io.StringReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import javax.xml.XMLConstants;
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
+import javax.xml.validation.Validator;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.jdom2.Document;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
-import org.jdom2.input.sax.XMLReaderXSDFactory;
+import org.jdom2.transform.JDOMSource;
 import org.mycore.common.MCRException;
 import org.mycore.datamodel.niofs.MCRPath;
 import org.mycore.frontend.cli.annotation.MCRCommand;
@@ -37,27 +40,36 @@ import org.mycore.resource.MCRResourceHelper;
 @MCRCommandGroup(name = "MIR Guidance Commands")
 public class MIRGuidanceCommands {
 
-    private static final Logger LOGGER = LogManager.getLogger();
-
     @MCRCommand(syntax = "verify guidance file {0} in derivate {1}", order = 20)
     public static void verifyGuidanceDerivate(String guidanceFileName, String derivateIdString) throws Exception {
 
         MCRPath guidancePath = MCRPath.getPath(derivateIdString, guidanceFileName);
-
         if (!Files.exists(guidancePath)) {
-            throw new MCRException("File " + guidanceFileName + " doesn't exist in derivate " + derivateIdString);
+            throw new MCRException("File " + derivateIdString + "/" + guidanceFileName + " doesn't exist");
+        }
+
+        Document guidanceDocument;
+        try {
+            String navigationXml = Files.readString(guidancePath, StandardCharsets.UTF_8);
+            guidanceDocument = new SAXBuilder().build(new StringReader(navigationXml));
+        } catch (JDOMException e) {
+            throw new MCRException("Parsing of " + derivateIdString + "/" + guidanceFileName + " failed", e);
         }
 
         String guidanceXsdPath = "xsd/mir/guidance.xsd";
         URL guidanceXsdUrl = MCRResourceHelper.getResourceUrl(guidanceXsdPath);
 
-        SAXBuilder builder = new SAXBuilder(new XMLReaderXSDFactory(guidanceXsdUrl));
-        String guidanceXml = Files.readString(guidancePath, StandardCharsets.UTF_8);
+        SchemaFactory schemafactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+        schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
+        schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+
+        Schema schema = schemafactory.newSchema(guidanceXsdUrl);
+        Validator validator = schema.newValidator();
 
         try {
-            builder.build(new StringReader(guidanceXml));
-        } catch (JDOMException e) {
-            LOGGER.warn("Validation of {}/{} failed", derivateIdString, guidanceFileName, e);
+            validator.validate(new JDOMSource(guidanceDocument));
+        } catch (Exception e) {
+            throw new MCRException("Validation of " + derivateIdString + "/" + guidanceFileName + " failed", e);
         }
 
     }
