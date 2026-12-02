@@ -22,21 +22,19 @@
         <xsl:apply-templates select="label" />
       </title>
       <xsl:if test="$banner">
-        <banners>
-          <banner>
-            <xsl:choose>
-              <xsl:when test="starts-with($banner, $local-banner-prefix)">
-                <image file="{substring($banner, string-length($local-banner-prefix) + 1)}" />
-              </xsl:when>
-              <xsl:when test="starts-with($banner, 'http://') or starts-with($banner, 'https://')">
-                <image href="{$banner}" />
-              </xsl:when>
-              <xsl:otherwise>
-                <image ref="{$banner}" />
-              </xsl:otherwise>
-            </xsl:choose>
-          </banner>
-        </banners>
+        <banner>
+          <xsl:choose>
+            <xsl:when test="starts-with($banner, $local-banner-prefix)">
+              <image file="{substring($banner, string-length($local-banner-prefix) + 1)}" />
+            </xsl:when>
+            <xsl:when test="starts-with($banner, 'http://') or starts-with($banner, 'https://')">
+              <image href="{$banner}" />
+            </xsl:when>
+            <xsl:otherwise>
+              <image ref="{$banner}" />
+            </xsl:otherwise>
+          </xsl:choose>
+        </banner>
       </xsl:if>
       <items search="true">
         <xsl:apply-templates select="item | comment()" />

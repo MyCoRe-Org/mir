@@ -32,16 +32,19 @@
 
     <results>
       <current-language
-        actual="{mirguidancepanel:label($labels, 'en', 'de')}"
+        actual="{mirguidancepanel:label($labels, 'en', 'de', 'fallback')}"
         expected="Journal" />
       <fallback-to-default-language
-        actual="{mirguidancepanel:label($labels, 'es', 'de')}"
+        actual="{mirguidancepanel:label($labels, 'es', 'de', 'fallback')}"
         expected="Zeitschrift" />
       <fallback-to-first-language
-        actual="{mirguidancepanel:label($labels, 'es', 'it')}"
+        actual="{mirguidancepanel:label($labels, 'es', 'it', 'fallback')}"
         expected="Revue" />
+      <no-labels-fallback
+        actual="{mirguidancepanel:label($no-labels, 'es', 'it', 'fallback')}"
+        expected="fallback" />
       <no-labels
-        actual="{mirguidancepanel:label($no-labels, 'es', 'it')}"
+        actual="{mirguidancepanel:label($no-labels, 'es', 'it', '')}"
         expected="" />
     </results>
 

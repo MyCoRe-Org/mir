@@ -27,25 +27,28 @@
   </xsl:function>
 
   <!--
-    label in the current language, falls back to the default language and then to the first label
+    select first child element with given name and the current language,
+    falls back to the default language and then to the first label
+  -->
+  <xsl:function name="mirguidancepanel:select-one" as="element()?">
+    <xsl:param name="elements" as="element()*" />
+    <xsl:param name="current-lang" as="xs:string" />
+    <xsl:param name="default-lang" as="xs:string" />
+    <xsl:sequence select="($elements[lang($current-lang)], $elements[lang($default-lang)], $elements)[1]" />
+  </xsl:function>
+
+  <!--
+    selects string value of the label in the current language,
+    falls back to the default language and then to the first label
+    or the provided default, if the selected label is empty
   -->
   <xsl:function name="mirguidancepanel:label" as="xs:string">
     <xsl:param name="labels" as="element(label)*" />
     <xsl:param name="current-lang" as="xs:string" />
     <xsl:param name="default-lang" as="xs:string" />
-    <xsl:sequence select="string(($labels[lang($current-lang)], $labels[lang($default-lang)], $labels)[1])" />
-  </xsl:function>
-
-  <!--
-    title in the current language, falls back to the default language and then to the first title, then the default
-   -->
-  <xsl:function name="mirguidancepanel:title" as="xs:string">
-    <xsl:param name="guidance" as="element(guidance)" />
-    <xsl:param name="current-lang" as="xs:string" />
-    <xsl:param name="default-lang" as="xs:string" />
-    <xsl:param name="default" as="xs:string" />
-    <xsl:variable name="title" select="mirguidancepanel:label($guidance/title/label, $current-lang, $default-lang)" />
-    <xsl:sequence select="mirguidancepanel:non-empty-or-else($title, $default)" />
+    <xsl:param name="default" as="xs:string?" />
+    <xsl:variable name="label" select="string(mirguidancepanel:select-one($labels, $current-lang, $default-lang))" />
+    <xsl:sequence select="mirguidancepanel:non-empty-or-else($label, $default)" />
   </xsl:function>
 
   <!--
@@ -61,28 +64,8 @@
   -->
   <xsl:function name="mirguidancepanel:non-empty-or-else" as="xs:string">
     <xsl:param name="value" as="xs:string?" />
-    <xsl:param name="fallback" as="xs:string" />
+    <xsl:param name="fallback" as="xs:string?" />
     <xsl:sequence select="($value[.], $fallback)[1]" />
-  </xsl:function>
-
-  <!--
-    select first child element with given name and, preferably, current language or no language
-  -->
-  <xsl:function name="mirguidancepanel:select-one" as="element()?">
-    <xsl:param name="base" as="element()?" />
-    <xsl:param name="name" as="xs:string" />
-    <xsl:param name="current-lang" as="xs:string" />
-    <xsl:sequence select="($base/*[name()=$name][lang($current-lang)], $base/*[name()=$name][not(@xml:lang)])[1]" />
-  </xsl:function>
-
-  <!--
-    select child elements with given name and current language or no language
-  -->
-  <xsl:function name="mirguidancepanel:select-all" as="element()*">
-    <xsl:param name="base" as="element()?" />
-    <xsl:param name="name" as="xs:string" />
-    <xsl:param name="current-lang" as="xs:string" />
-    <xsl:sequence select="($base/*[name()=$name][lang($current-lang)] | $base/*[name()=$name][not(@xml:lang)])" />
   </xsl:function>
 
   <!--
@@ -141,7 +124,7 @@
       and the base path provided as base
     - the ref-attribute as a relative URL in conjunction with the base URL provided as base-url
     - the file attribute for a file of the derivate in conjunction with the MCRDerivateContentTransformerServlet
-    - the default value provided as default
+    - the default-url
   -->
   <xsl:function name="mirguidancepanel:choose-link-href" as="xs:string">
     <xsl:param name="derivate-id" as="xs:string" />
@@ -149,9 +132,9 @@
     <xsl:param name="link" as="element(link)?" />
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:param name="default" as="xs:string" />
+    <xsl:param name="default-url" as="xs:string" />
     <xsl:sequence select="mirguidancepanel:extract-url($derivate-id, $main-file, $link,
-     $base-url, 'MCRDerivateContentTransformerServlet', $base-path, $default)" />
+     $base-url, 'MCRDerivateContentTransformerServlet', $base-path, $default-url)" />
   </xsl:function>
 
   <!--
@@ -161,7 +144,7 @@
       and the base path provided as base
     - the ref-attribute as a relative URL in conjunction with the base URL provided as base-url
     - the file attribute for a file of the derivate in conjunction with the MCRFileNodeServlet
-    - the default value provided as default
+    - the default-url
   -->
   <xsl:function name="mirguidancepanel:choose-image-src" as="xs:string">
     <xsl:param name="derivate-id" as="xs:string" />
@@ -169,9 +152,9 @@
     <xsl:param name="image" as="element(image)?" />
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:param name="default" as="xs:string" />
+    <xsl:param name="default-url" as="xs:string?" />
     <xsl:sequence select="mirguidancepanel:extract-url($derivate-id, $main-file, $image,
-     $base-url, 'MCRFileNodeServlet', $base-path, $default)" />
+     $base-url, 'MCRFileNodeServlet', $base-path, $default-url)" />
   </xsl:function>
 
   <xsl:function name="mirguidancepanel:extract-url" as="xs:string" visibility="private">
@@ -181,7 +164,7 @@
     <xsl:param name="base-url" as="xs:string" />
     <xsl:param name="servlet-name" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:param name="default" as="xs:string" />
+    <xsl:param name="default-url" as="xs:string?" />
     <xsl:if test="count(($element/@href, $element/@bref, $element/@ref, $element/@file)) gt 1">
       <xsl:message terminate="no" expand-text="yes">
         Warning: Element {name($element)} in file {$derivate-id}/{$main-file} has conflicting attributes:
@@ -209,7 +192,7 @@
             mirguidancepanel:encode-path(mirguidancepanel:rel-path($element/@file)))" />
         </xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="$default" />
+          <xsl:value-of select="$default-url" />
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
