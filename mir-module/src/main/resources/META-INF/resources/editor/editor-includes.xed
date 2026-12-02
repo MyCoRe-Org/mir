@@ -120,7 +120,7 @@
   <!-- ========== marketing URL ========== -->
   <xed:template id="marketing-url">
     <mir:textfield xpath="../../../../service/servflags[@class='MCRMetaLangText']/servflag[@type='marketing-url']"
-      label="component.mods.metaData.dictionary.marketingUrl"/>
+      label="component.mods.metaData.dictionary.marketingUrl" help-text="{i18n:mir.help.marketingUrl}"/>
     <xed:cleanup-rule xpath="//service/servflags/servflag" relevant-if="string-length(text()) &gt; 0"/>
     <xed:cleanup-rule xpath="//service/servflags" relevant-if="servflag"/>
   </xed:template>

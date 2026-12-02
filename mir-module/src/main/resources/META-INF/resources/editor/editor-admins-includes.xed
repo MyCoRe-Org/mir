@@ -11,7 +11,9 @@
 
     <xed:include ref="genre" />
     <xed:include ref="toc-layout" />
-    <xed:include ref="marketing-url" />
+    <xed:if test="$MIR.GuidancePanel.Enabled = 'true'">
+      <xed:include ref="marketing-url" />
+    </xed:if>
     <xed:include ref="title.complex.repeated" />
     <xed:include ref="name.extended.full.repeated" />
     <xed:include ref="conference.itemsearch" />
