@@ -216,14 +216,6 @@
     <xsl:sequence select="$url" />
   </xsl:function>
 
-
-
-  <xsl:function name="mirguidancepanel:build-url" as="xs:string" visibility="private">
-    <xsl:param name="base-url" as="xs:string" />
-    <xsl:param name="path" as="xs:string" />
-    <xsl:sequence select="concat($base-url, mirguidancepanel:encode-path($path))"/>
-  </xsl:function>
-
   <xsl:function name="mirguidancepanel:encode-path" as="xs:string" visibility="private">
     <xsl:param name="path" as="xs:string" />
     <xsl:sequence select="string-join(tokenize($path, '/') ! encode-for-uri(.), '/')"/>

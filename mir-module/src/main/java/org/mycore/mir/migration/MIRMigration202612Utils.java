@@ -198,7 +198,7 @@ public class MIRMigration202612Utils {
 
         Document guidanceDocument = transformNavigationDocument(navigationDocument, derivateIdString);
 
-        LOGGER.info("Writing file {}/guidqance.xml", derivateIdString);
+        LOGGER.info("Writing file {}/guidance.xml", derivateIdString);
         String guidanceXml = new XMLOutputter(Format.getPrettyFormat()).outputString(guidanceDocument);
         Files.writeString(guidancePath, guidanceXml, StandardCharsets.UTF_8);
 
