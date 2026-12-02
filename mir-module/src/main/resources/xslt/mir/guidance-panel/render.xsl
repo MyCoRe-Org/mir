@@ -47,11 +47,12 @@
     <xsl:if test="$can-read-object and $can-read-derivate and $has-main-file">
       <xsl:variable name="guidance" select="mcrderivate:get-file($derivate-id, $main-file)/guidance" />
       <xsl:if test="$guidance">
-        <xsl:variable name="title" select="mirguidancepanel:title($guidance, $CurrentLang, $DefaultLang, $object-id)" />
+        <xsl:variable name="title" select="mirguidancepanel:label($guidance/title/label, $CurrentLang, $DefaultLang,
+          $object-id)" />
         <xsl:variable name="base-path" select="mirguidancepanel:base-path($guidance)" />
         <xsl:where-populated>
           <div class="mir-guidance-banner mb-3 text-center">
-            <xsl:for-each select="mirguidancepanel:select-one($guidance/banners, 'banner', $CurrentLang)">
+            <xsl:for-each select="$guidance/banner">
               <xsl:call-template name="render-guidance-panel-banner">
                 <xsl:with-param name="object-id" select="$object-id" />
                 <xsl:with-param name="derivate-id" select="$derivate-id" />
@@ -65,7 +66,7 @@
         </xsl:where-populated>
         <xsl:where-populated>
           <div class="mir-guidance-buttons mb-3">
-            <xsl:for-each select="mirguidancepanel:select-one($guidance/buttons, 'about-button', $CurrentLang)">
+            <xsl:for-each select="$guidance/buttons/about-button">
               <xsl:call-template name="render-guidance-panel-about-button">
                 <xsl:with-param name="mycoreobject" select="$mycoreobject" />
                 <xsl:with-param name="derivate-id" select="$derivate-id" />
@@ -76,7 +77,7 @@
               </xsl:call-template>
             </xsl:for-each>
             <xsl:if test="normalize-space($marketing-url)">
-              <xsl:for-each select="mirguidancepanel:select-one($guidance/buttons, 'marketing-button', $CurrentLang)">
+              <xsl:for-each select="$guidance/buttons/marketing-button">
                 <xsl:call-template name="render-guidance-panel-marketing-button">
                   <xsl:with-param name="marketing-button" select="." />
                   <xsl:with-param name="marketing-url" select="$marketing-url" />
@@ -94,7 +95,7 @@
             </div>
             <div class="card-body">
               <ul class="mb-0">
-                <xsl:for-each select="mirguidancepanel:select-all($guidance/items, 'item', $CurrentLang)">
+                <xsl:for-each select="$guidance/items/item">
                   <xsl:call-template name="render-guidance-panel-item">
                     <xsl:with-param name="derivate-id" select="$derivate-id" />
                     <xsl:with-param name="main-file" select="$main-file" />
@@ -132,10 +133,10 @@
     <xsl:param name="banner" as="element(banner)" />
     <xsl:param name="title" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:variable name="link" select="mirguidancepanel:select-one($banner, 'link', $CurrentLang)" />
+    <xsl:variable name="link" select="mirguidancepanel:select-one($banner/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
       $WebApplicationBaseURL, $base-path, concat($WebApplicationBaseURL, 'receive/', $object-id))" />
-    <xsl:variable name="image" select="mirguidancepanel:select-one($banner, 'image', $CurrentLang)" />
+    <xsl:variable name="image" select="mirguidancepanel:select-one($banner/image, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="src" select="mirguidancepanel:choose-image-src($derivate-id, $main-file, $image,
       $WebApplicationBaseURL, $base-path, '')" />
     <xsl:variable name="alt" select="mirguidancepanel:non-empty-or-else(normalize-space($image/@alt), $title)" />
@@ -151,7 +152,7 @@
         </span>
       </xsl:otherwise>
     </xsl:choose>
-    <xsl:for-each select="mirguidancepanel:select-one($banner, 'small-print', $CurrentLang)">
+    <xsl:for-each select="mirguidancepanel:select-one($banner/small-print, $CurrentLang, $DefaultLang)">
       <small class="mir-guidance-banner-small-print d-block">
         <xsl:copy-of select="./node()" />
       </small>
@@ -165,7 +166,7 @@
     <xsl:param name="about-button" as="element(about-button)" />
     <xsl:param name="title" as="xs:string" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:variable name="link" select="mirguidancepanel:select-one($about-button, 'link', $CurrentLang)" />
+    <xsl:variable name="link" select="mirguidancepanel:select-one($about-button/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
       $WebApplicationBaseURL, $base-path, '')" />
     <xsl:variable name="mode" select="($about-button/@mode, 'genre')[1]" />
@@ -257,11 +258,10 @@
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="item" as="element(item)" />
     <xsl:param name="base-path" as="xs:string" />
-    <xsl:variable name="link" select="mirguidancepanel:select-one($item, 'link', $CurrentLang)" />
+    <xsl:variable name="link" select="mirguidancepanel:select-one($item/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
       $WebApplicationBaseURL, $base-path, '')" />
-    <xsl:variable name="label" select="mirguidancepanel:non-empty-or-else(
-      mirguidancepanel:label($item/label, $CurrentLang, $DefaultLang), 'n/a')" />
+    <xsl:variable name="label" select="mirguidancepanel:label($item/label, $CurrentLang, $DefaultLang, 'n/a')" />
     <li>
       <xsl:choose>
         <xsl:when test="$href">

@@ -8,7 +8,7 @@
   <xs:complexType name="GuidanceType">
     <xs:all>
       <xs:element name="title" type="TitleType" minOccurs="0" maxOccurs="1" />
-      <xs:element name="banners" type="BannersType" minOccurs="0" maxOccurs="1" />
+      <xs:element name="banners" type="BannerType" minOccurs="0" maxOccurs="1" />
       <xs:element name="buttons" type="ButtonsType" minOccurs="0" maxOccurs="1" />
       <xs:element name="items" type="ItemsType" minOccurs="0" maxOccurs="1" />
     </xs:all>
@@ -18,12 +18,6 @@
   <xs:complexType name="TitleType">
     <xs:choice>
       <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
-    </xs:choice>
-  </xs:complexType>
-
-  <xs:complexType name="BannersType">
-    <xs:choice>
-      <xs:element name="banner" type="BannerType" minOccurs="0" maxOccurs="unbounded" />
     </xs:choice>
   </xs:complexType>
 
@@ -61,10 +55,10 @@
   </xs:complexType>
 
   <xs:complexType name="ButtonsType">
-    <xs:choice>
-      <xs:element name="about-button" type="AboutButtonType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="marketing-button" type="MarketingButtonType" minOccurs="0" maxOccurs="unbounded" />
-    </xs:choice>
+    <xs:all>
+      <xs:element name="about-button" type="AboutButtonType" minOccurs="0" maxOccurs="1" />
+      <xs:element name="marketing-button" type="MarketingButtonType" minOccurs="0" maxOccurs="1" />
+    </xs:all>
   </xs:complexType>
 
   <xs:complexType name="AboutButtonType">
@@ -92,7 +86,6 @@
       <xs:element name="link" type="LinkType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
     </xs:choice>
-    <xs:attribute ref="xml:lang" use="optional" />
   </xs:complexType>
 
   <xs:complexType name="LabelType">
