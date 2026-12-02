@@ -170,7 +170,7 @@
       $WebApplicationBaseURL, $base-path, '')" />
     <xsl:variable name="mode" select="($about-button/@mode, 'genre')[1]" />
     <xsl:variable name="mods" select="$mycoreobject/metadata//mods:mods" />
-    <xsl:variable name="mods-genre" select="substring-after($mods/mods:genre[@type='intern']/@valueURI,'#')[1]" />
+    <xsl:variable name="mods-genre" select="substring-after(($mods/mods:genre[@type='intern']/@valueURI)[1],'#')" />
     <xsl:variable name="genre" select="mirguidancepanel:non-empty-or-else($about-button/@genre, $mods-genre)" />
     <xsl:variable name="label">
       <xsl:value-of select="mcri18n:translate('mir.guidancePanel.about')" />
