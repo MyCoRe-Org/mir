@@ -14,13 +14,15 @@
   <xsl:apply-templates select="mods:mods" mode="highwire" />
 
   To output citation_pdf_url for a derivate with a PDF main document
-  (requires the global parameter WebApplicationBaseURL and the derobject
-  to be part of a mycoreobject):
+  (requires the global parameter WebApplicationBaseURL, the MyCoRe XSLT
+  functions from xslInclude:functions and the derobject to be part of a
+  mycoreobject):
   <xsl:apply-templates select="mycoreobject/structure/derobjects/derobject" mode="highwire" />
 ======================================================================  -->
 
 <xsl:stylesheet version="3.0"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:mods="http://www.loc.gov/mods/v3"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   exclude-result-prefixes="#all"
@@ -204,7 +206,7 @@
   <xsl:template match="derobject" mode="highwire">
     <xsl:variable name="maindoc" select="string(maindoc)" />
     <xsl:if test="ends-with(lower-case($maindoc), '.pdf')">
-      <xsl:variable name="path" select="string-join(tokenize($maindoc, '/')[.] ! encode-for-uri(.), '/')" />
+      <xsl:variable name="path" select="mcrurl:encode-uri-path(replace($maindoc, '^/+', ''))" />
       <meta name="citation_pdf_url"
         content="{$WebApplicationBaseURL}api/v2/objects/{ancestor::mycoreobject/@ID}/derivates/{@xlink:href}/contents/{$path}" />
     </xsl:if>
