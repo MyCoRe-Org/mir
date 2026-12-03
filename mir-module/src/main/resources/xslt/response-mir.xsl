@@ -547,7 +547,7 @@
     <xsl:variable name="derivate" select="$derivates[str[@name='id']=$derivid]"/>
     <xsl:variable name="maindoc" select="$derivates/str[@name='derivateMaindoc'][1]"/>
     <xsl:variable name="derivbase" select="concat($ServletsBaseURL,'MCRFileNodeServlet/',$derivid,'/')"/>
-    <xsl:variable name="derivifs" select="concat($derivbase,$maindoc)"/>
+    <xsl:variable name="derivifs" select="concat($derivbase,mcrurl:encode-uri-path($maindoc))"/>
 
 
     <xsl:variable name="hitCount" select="$hitNumberOnPage + (($currentPage) -1) * $rows"/>
@@ -685,14 +685,14 @@
                 </xsl:when>
 
                 <xsl:when test="$derivate/str[@name='iviewFile']">
-                  <xsl:value-of select="concat($WebApplicationBaseURL, 'rsc/viewer/', $derivid,'/', $derivate/str[@name='iviewFile'])"/>
+                  <xsl:value-of select="concat($WebApplicationBaseURL, 'rsc/viewer/', $derivid,'/', mcrurl:encode-uri-path($derivate/str[@name='iviewFile']))"/>
                 </xsl:when>
                 <xsl:when test="translate(tokenize(string(($derivate/str[@name='derivateMaindoc'])[1]), '\.')[last()],'PDF','pdf') = 'pdf'">
                   <xsl:variable name="filePath"
                     select="concat(
                       $derivate/str[@name='id'],
                       '/',
-                      string-join(tokenize(string(($derivate/str[@name='derivateMaindoc'])[1]), '/') ! encode-for-uri(.), '/')
+                      mcrurl:encode-uri-path(string(($derivate/str[@name='derivateMaindoc'])[1]))
                     )"/>
                   <xsl:choose>
                     <xsl:when test="mcrlayoututils:is-mobile-device($UserAgent)">
