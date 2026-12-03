@@ -4,6 +4,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="resource:xslt/default-parameters.xsl" />
+  <xsl:include href="xslInclude:functions" />
   <xsl:include href="resource:xslt/mir/object-page/head/highwire.xsl" />
 
   <xsl:template match="/">
