@@ -67,11 +67,20 @@ function setupAliasUrls(container: HTMLElement): void {
   let paths: string[] = [];
   let refreshTimeout: number | undefined;
 
+  const encodeUrlPath = (path: string): string => {
+    return path
+      .split('/')
+      .map(segment => encodeURIComponent(segment))
+      .join('/');
+  };
+
   const render = (): void => {
     const alias = aliasInput.value.trim();
     // without an alias the object is not reachable via an alias URL
     const urls = alias
-      ? paths.map(path => new URL(`${path}/${alias}`, getBaseUrl()).toString())
+      ? paths.map(path =>
+          new URL(encodeUrlPath(`${path}/${alias}`), getBaseUrl()).toString()
+        )
       : [];
     renderUrls(urlRow, urls);
   };

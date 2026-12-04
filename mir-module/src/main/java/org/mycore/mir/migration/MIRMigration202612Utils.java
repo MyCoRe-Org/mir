@@ -20,11 +20,13 @@ package org.mycore.mir.migration;
 
 import java.io.StringReader;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -52,6 +54,7 @@ import org.mycore.datamodel.classifications2.MCRCategoryDAO;
 import org.mycore.datamodel.classifications2.MCRCategoryID;
 import org.mycore.datamodel.classifications2.MCRLabel;
 import org.mycore.datamodel.classifications2.impl.MCRCategoryImpl;
+import org.mycore.datamodel.metadata.MCRBase;
 import org.mycore.datamodel.metadata.MCRDerivate;
 import org.mycore.datamodel.metadata.MCRMetaClassification;
 import org.mycore.datamodel.metadata.MCRMetadataManager;
@@ -60,6 +63,7 @@ import org.mycore.datamodel.niofs.MCRPath;
 import org.mycore.frontend.cli.MCRBasicCommands;
 import org.mycore.frontend.cli.annotation.MCRCommand;
 import org.mycore.frontend.cli.annotation.MCRCommandGroup;
+import org.mycore.mir.alias.MIRAliasConfig;
 import org.mycore.resource.MCRResourceHelper;
 import org.xml.sax.SAXException;
 
@@ -211,14 +215,30 @@ public class MIRMigration202612Utils {
 
         MCRXSLTProcessor processor = MCRXSLTProcessorRegistry.obtainInstance().getProcessor("saxon");
 
+        MCRObjectID objectId = MCRMetadataManager.getObjectId(MCRObjectID.getInstance(derivateId));
+        MCRBase object = MCRMetadataManager.retrieveMCRObject(objectId);
+
+        Optional<String> firstAliasPrefix = MIRAliasConfig.getPrefixes().stream().findFirst();
+        Optional<String> alias = object.getService().getFlags("alias").stream().findFirst();
+        boolean aliasEnabled = MIRAliasConfig.isEnabled() && firstAliasPrefix.isPresent() && alias.isPresent();
+
         Transformer transformer = processor.newTransformer(xslt);
         transformer.setErrorListener(new MCRErrorListener());
-        transformer.setParameter("derivateId", derivateId);
+        transformer.setParameter("derivate-id", derivateId);
+        transformer.setParameter("alias-enabled", aliasEnabled);
+        if (aliasEnabled) {
+            transformer.setParameter("alias-path", toAliasPath(firstAliasPrefix.get(), alias.get()));
+        }
 
         JDOMResult result = new JDOMResult();
         transformer.transform(new JDOMSource(xml), result);
         return new Document(result.getResult());
 
+    }
+
+    private static String toAliasPath(String firstAliasPrefix, String alias) {
+        return URLEncoder.encode(firstAliasPrefix, StandardCharsets.UTF_8)
+            + "/" + URLEncoder.encode(alias, StandardCharsets.UTF_8) + "/";
     }
 
     @MCRCommand(syntax = "set guidance derivate {0} main document", order = 20)
