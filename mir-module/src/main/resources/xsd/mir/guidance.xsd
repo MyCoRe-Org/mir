@@ -8,7 +8,7 @@
   <xs:complexType name="GuidanceType">
     <xs:all>
       <xs:element name="title" type="TitleType" minOccurs="0" maxOccurs="1" />
-      <xs:element name="banners" type="BannerType" minOccurs="0" maxOccurs="1" />
+      <xs:element name="banner" type="BannerType" minOccurs="0" maxOccurs="1" />
       <xs:element name="buttons" type="ButtonsType" minOccurs="0" maxOccurs="1" />
       <xs:element name="items" type="ItemsType" minOccurs="0" maxOccurs="1" />
     </xs:all>
@@ -16,16 +16,16 @@
   </xs:complexType>
 
   <xs:complexType name="TitleType">
-    <xs:choice>
-      <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="label" type="LabelType" />
     </xs:choice>
   </xs:complexType>
 
   <xs:complexType name="BannerType">
-    <xs:choice>
-      <xs:element name="link" type="LinkType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="image" type="ImageType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="small-print" type="SmallPrintType" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="link" type="LinkType" />
+      <xs:element name="image" type="ImageType" />
+      <xs:element name="small-print" type="SmallPrintType" />
     </xs:choice>
     <xs:attribute ref="xml:lang" use="optional" />
   </xs:complexType>
@@ -62,8 +62,8 @@
   </xs:complexType>
 
   <xs:complexType name="AboutButtonType">
-    <xs:choice>
-      <xs:element name="link" type="LinkType" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="link" type="LinkType" />
     </xs:choice>
     <xs:attribute name="mode" type="mode" use="optional" />
     <xs:attribute name="genre" type="xs:string" use="optional" />
@@ -75,16 +75,16 @@
   </xs:complexType>
 
   <xs:complexType name="ItemsType">
-    <xs:choice>
-      <xs:element name="item" type="ItemType" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="item" type="ItemType" />
     </xs:choice>
     <xs:attribute name="search" type="boolean" use="optional" />
   </xs:complexType>
 
   <xs:complexType name="ItemType">
-    <xs:choice>
-      <xs:element name="link" type="LinkType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="link" type="LinkType" />
+      <xs:element name="label" type="LabelType" />
     </xs:choice>
   </xs:complexType>
 
