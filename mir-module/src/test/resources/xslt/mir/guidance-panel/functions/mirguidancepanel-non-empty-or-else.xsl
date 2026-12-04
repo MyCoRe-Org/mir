@@ -8,12 +8,20 @@
   <xsl:include href="xslInclude:functions" />
   <xsl:include href="resource:xslt/mir/guidance-panel/functions/mirguidancepanel.xsl" />
 
-  <xsl:param name="current-lang" />
-  <xsl:param name="default-lang" />
+  <xsl:template match="/">
 
-  <xsl:template match="/test-label">
-    <result>
-      <xsl:value-of select="mirguidancepanel:label(label, $current-lang, $default-lang)" />
-    </result>
+    <results>
+      <empty-sequence
+        actual="{mirguidancepanel:non-empty-or-else((),'fallback')}"
+        expected="fallback" />
+      <empty-string
+        actual="{mirguidancepanel:non-empty-or-else('','fallback')}"
+        expected="fallback" />
+      <non-empty-string
+        actual="{mirguidancepanel:non-empty-or-else('string','fallback')}"
+        expected="string" />
+    </results>
+
   </xsl:template>
+
 </xsl:stylesheet>
