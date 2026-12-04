@@ -3,6 +3,7 @@
   xmlns:mcracl="http://www.mycore.de/xslt/acl"
   xmlns:mcrclassification="http://www.mycore.de/xslt/classification"
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:mirdateconverter="http://www.mycore.de/xslt/mirdateconverter"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -100,7 +101,7 @@
       <xsl:variable name="mayWriteDerivate" select="mcracl:check-permission($derivateId,'writedb')" />
       <xsl:choose>
         <xsl:when test="$isDisplayedEnabled or $mayWriteDerivate">
-          <xsl:variable name="firstSupportedFile" select="concat('/', substring-after(@xlink:href, '/'))" />
+          <xsl:variable name="firstSupportedFile" select="concat('/', mcrurl:decode-uri-path(substring-after(@xlink:href, '/')))" />
           <table cellpadding="0" cellspacing="0" border="0" width="100%">
             <tr>
               <xsl:if test="annotation">
