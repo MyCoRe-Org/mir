@@ -20,36 +20,33 @@
   <xsl:template match="/item">
     <guidance>
       <xsl:variable name="banner" select="navigation2guidance:normalize-ref(@banner)" />
-      <xsl:variable name="file-node-servlet-path" select="'servlets/MCRFileNodeServlet/'" />
-      <xsl:variable name="local-banner-prefix" select="concat($file-node-servlet-path, $derivate-id, '/')" />
+      <xsl:variable name="servlet-path" select="'servlets/MCRFileNodeServlet/'" />
+      <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
       <title>
         <xsl:apply-templates select="label" />
       </title>
       <xsl:if test="$banner">
         <banner>
-          <xsl:variable name="servlet-path"
-            select="'servlets/MCRDerivateContentTransformerServlet/'" />
-          <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
           <xsl:if test="$banner">
             <xsl:variable name="alias-ref-suffix" select="substring-after($banner, $alias-path)" />
             <xsl:choose>
               <xsl:when test="starts-with($banner, 'http://') or starts-with($banner, 'https://')">
-                <link href="{$banner}" />
+                <image href="{$banner}" />
               </xsl:when>
               <xsl:when test="contains($banner, '%')">
-                <link ref="{$banner}" />
+                <image ref="{$banner}" />
               </xsl:when>
               <xsl:when test="$alias-enabled and ($banner, concat($banner, '/'))=$alias-path">
-                <link aref="" />
+                <image aref="" />
               </xsl:when>
               <xsl:when test="$alias-enabled and starts-with($banner, $alias-path)">
-                <link aref="{$alias-ref-suffix}" />
+                <image aref="{$alias-ref-suffix}" />
               </xsl:when>
               <xsl:when test="starts-with($banner, $servlet-derivate-path)">
-                <link file="{substring($banner, string-length($servlet-derivate-path) + 1)}" />
+                <image file="{substring($banner, string-length($servlet-derivate-path) + 1)}" />
               </xsl:when>
               <xsl:otherwise>
-                <link ref="{$banner}" />
+                <image ref="{$banner}" />
               </xsl:otherwise>
             </xsl:choose>
           </xsl:if>

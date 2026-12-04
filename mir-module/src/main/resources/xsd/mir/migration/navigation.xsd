@@ -7,15 +7,15 @@
 
   <xs:complexType name="RootItemType">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="item" type="ItemType" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="label" type="LabelType" />
+      <xs:element name="item" type="ItemType" />
     </xs:choice>
     <xs:attribute name="banner" type="xs:string" use="optional" />
   </xs:complexType>
 
   <xs:complexType name="ItemType">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="label" type="LabelType" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="label" type="LabelType" />
     </xs:choice>
     <xs:attribute name="ref" type="xs:string" use="required" />
   </xs:complexType>
