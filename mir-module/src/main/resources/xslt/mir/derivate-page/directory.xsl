@@ -3,6 +3,7 @@
   xmlns:mcrderivate="http://www.mycore.de/xslt/derivate"
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
   xmlns:mcrstringutils="http://www.mycore.de/xslt/stringutils"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   exclude-result-prefixes="#all">
 
@@ -49,7 +50,7 @@
 
   <xsl:template mode="dataTableRow" match="child">
     <col>
-      <a href="{concat($ServletsBaseURL, encode-for-uri(concat('MCRFileNodeServlet/', $ownerId, $path, name/text())))}">
+      <a href="{concat($ServletsBaseURL, 'MCRFileNodeServlet/', $ownerId, mcrurl:encode-uri-path(concat($path, name/text())))}">
         <xsl:value-of select="name" />
       </a>
     </col>

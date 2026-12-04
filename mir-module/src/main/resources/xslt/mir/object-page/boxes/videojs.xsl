@@ -5,6 +5,7 @@
   xmlns:mcriview2="http://www.mycore.de/xslt/iview2"
   xmlns:mcrmedia="http://www.mycore.de/xslt/media"
   xmlns:mcrsolr="http://www.mycore.de/xslt/solr"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   exclude-result-prefixes="#all">
@@ -148,7 +149,7 @@
       </xsl:when>
       <xsl:otherwise>
         <option data-file-extension="{$lowercaseExtension}" data-mime-type="{$fileMimeType}"
-          data-src="{concat($ServletsBaseURL, 'MCRFileNodeServlet/', $derivateID, '/', $filePath)}" data-audio="true"
+          data-src="{concat($ServletsBaseURL, 'MCRFileNodeServlet/', $derivateID, '/', mcrurl:encode-uri-path($filePath))}" data-audio="true"
           data-is-main-doc="{mcrderivate:get-main-file($derivateID) = $filePath}">
           <xsl:value-of select="$fileName" />
         </option>

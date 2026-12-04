@@ -5,6 +5,7 @@
   xmlns:mcriview2="http://www.mycore.de/xslt/iview2"
   xmlns:mcrderivate="http://www.mycore.de/xslt/derivate"
   xmlns:mcrlayoututils="http://www.mycore.de/xslt/layoututils"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   exclude-result-prefixes="#all">
@@ -107,7 +108,7 @@
           <xsl:with-param name="file" select="$mainFile" />
         </xsl:call-template>
         <noscript>
-          <a href="{$ServletsBaseURL}MCRFileNodeServlet/{$derId}{$mainFile}">
+          <a href="{$ServletsBaseURL}MCRFileNodeServlet/{$derId}{mcrurl:encode-uri-path($mainFile)}">
             <xsl:value-of select="$mainFile" />
           </a>
         </noscript>
@@ -123,7 +124,7 @@
           <xsl:with-param name="file" select="$mainFile" />
         </xsl:call-template>
         <noscript>
-          <a href="{$ServletsBaseURL}MCRFileNodeServlet/{$derId}{$mainFile}">
+          <a href="{$ServletsBaseURL}MCRFileNodeServlet/{$derId}{mcrurl:encode-uri-path($mainFile)}">
             <xsl:value-of select="$mainFile" />
           </a>
         </noscript>
@@ -140,7 +141,7 @@
   <xsl:template name="loadViewer">
     <xsl:param name="derivate" />
     <xsl:param name="file" />
-    <script src="{$WebApplicationBaseURL}rsc/viewer/{$derivate}{iri-to-uri($file)}?embedded=true&amp;XSL.Style=js">
+    <script src="{$WebApplicationBaseURL}rsc/viewer/{$derivate}{mcrurl:encode-uri-path($file)}?embedded=true&amp;XSL.Style=js">
     </script>
   </xsl:template>
 
