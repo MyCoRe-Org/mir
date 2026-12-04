@@ -53,7 +53,7 @@
                         'servlets/MCRFileNodeServlet/',
                         $derivate/@xlink:href,
                         '/',
-                        $derivate/maindoc/text())"/>
+                        fn:string-join(fn:tokenize($derivate/maindoc/text(), '/') ! fn:encode-for-uri(.), '/'))"/>
                     </fn:string>
                 </xsl:if>
             </fn:map>

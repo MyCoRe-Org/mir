@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="3.0"
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   exclude-result-prefixes="#all">
@@ -224,7 +225,7 @@
                 </xsl:choose>
 
                 <xsl:variable name="downloadLink"
-                              select="concat($ServletsBaseURL, 'MCRFileNodeServlet/', $derivate, '/', string-join(tokenize(@name, '/') ! encode-for-uri(.), '/'))"/>
+                              select="concat($ServletsBaseURL, 'MCRFileNodeServlet/', $derivate, '/', mcrurl:encode-uri-path(@name))"/>
                 <div class="w-100 d-flex align-self-center justify-content-center">
                     <a role="button" href="{$downloadLink}" target="_blank"
                        class="btn btn-primary d-flex justify-content-center align-items-center w-100 py-2">

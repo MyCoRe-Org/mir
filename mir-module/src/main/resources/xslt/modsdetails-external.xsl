@@ -7,6 +7,7 @@
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
   xmlns:mcrpi="http://www.mycore.de/xslt/pi"
   xmlns:mcrstringutils="http://www.mycore.de/xslt/stringutils"
+  xmlns:mcrurl="http://www.mycore.de/xslt/url"
   xmlns:miraccesskeyutil="http://www.mycore.de/xslt/miraccesskeyutil"
   xmlns:mods="http://www.loc.gov/mods/v3"
   xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -68,7 +69,7 @@
               <xsl:variable name="derivlabel" select="$derivate/mycorederivate/@label" />
               <xsl:variable name="derivmain" select="$derivate/mycorederivate/derivate/internals/internal/@maindoc" />
               <xsl:variable name="derivbase" select="concat($ServletsBaseURL,'MCRFileNodeServlet/',$derivid,'/')" />
-              <xsl:variable name="derivifs" select="concat($derivbase,$derivmain)" />
+              <xsl:variable name="derivifs" select="concat($derivbase,mcrurl:encode-uri-path($derivmain))" />
               <xsl:variable name="derivdir" select="$derivbase" />
 
               <div class="hit_links">
