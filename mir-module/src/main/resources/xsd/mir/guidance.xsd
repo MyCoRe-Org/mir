@@ -33,7 +33,7 @@
   <xs:complexType name="LinkType">
     <xs:attribute ref="xml:lang" use="optional" />
     <xs:attribute name="href" type="xs:string" use="optional" />
-    <xs:attribute name="bref" type="xs:string" use="optional" />
+    <xs:attribute name="aref" type="xs:string" use="optional" />
     <xs:attribute name="ref" type="xs:string" use="optional" />
     <xs:attribute name="file" type="xs:string" use="optional" />
   </xs:complexType>
@@ -41,7 +41,7 @@
   <xs:complexType name="ImageType">
     <xs:attribute ref="xml:lang" use="optional" />
     <xs:attribute name="href" type="xs:string" use="optional" />
-    <xs:attribute name="bref" type="xs:string" use="optional" />
+    <xs:attribute name="aref" type="xs:string" use="optional" />
     <xs:attribute name="ref" type="xs:string" use="optional" />
     <xs:attribute name="file" type="xs:string" use="optional" />
     <xs:attribute name="alt" type="xs:string" use="optional" />

@@ -49,7 +49,7 @@
       <xsl:if test="$guidance">
         <xsl:variable name="title" select="mirguidancepanel:label($guidance/title/label, $CurrentLang, $DefaultLang,
           $object-id)" />
-        <xsl:variable name="base-path" select="mirguidancepanel:base-path($guidance)" />
+        <xsl:variable name="alias-path" select="mirguidancepanel:alias-path($mycoreobject)" />
         <xsl:where-populated>
           <div class="mir-guidance-banner mb-3 text-center">
             <xsl:for-each select="$guidance/banner">
@@ -59,7 +59,7 @@
                 <xsl:with-param name="main-file" select="$main-file" />
                 <xsl:with-param name="banner" select="." />
                 <xsl:with-param name="title" select="$title" />
-                <xsl:with-param name="base-path" select="$base-path" />
+                <xsl:with-param name="alias-path" select="$alias-path" />
               </xsl:call-template>
             </xsl:for-each>
           </div>
@@ -73,7 +73,7 @@
                 <xsl:with-param name="main-file" select="$main-file" />
                 <xsl:with-param name="about-button" select="." />
                 <xsl:with-param name="title" select="$title" />
-                <xsl:with-param name="base-path" select="$base-path" />
+                <xsl:with-param name="alias-path" select="$alias-path" />
               </xsl:call-template>
             </xsl:for-each>
             <xsl:if test="normalize-space($marketing-url)">
@@ -100,7 +100,7 @@
                     <xsl:with-param name="derivate-id" select="$derivate-id" />
                     <xsl:with-param name="main-file" select="$main-file" />
                     <xsl:with-param name="item" select="." />
-                    <xsl:with-param name="base-path" select="$base-path" />
+                    <xsl:with-param name="alias-path" select="$alias-path" />
                   </xsl:call-template>
                 </xsl:for-each>
                 <xsl:if test="mirguidancepanel:is-enabled('RSS')">
@@ -132,13 +132,13 @@
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="banner" as="element(banner)" />
     <xsl:param name="title" as="xs:string" />
-    <xsl:param name="base-path" as="xs:string" />
+    <xsl:param name="alias-path" as="xs:string?" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($banner/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $base-path, concat($WebApplicationBaseURL, 'receive/', $object-id))" />
+      $WebApplicationBaseURL, $alias-path, if ($alias-path) then $alias-path else concat('receive/', $object-id))" />
     <xsl:variable name="image" select="mirguidancepanel:select-one($banner/image, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="src" select="mirguidancepanel:choose-image-src($derivate-id, $main-file, $image,
-      $WebApplicationBaseURL, $base-path, '')" />
+      $WebApplicationBaseURL, $alias-path, ())" />
     <xsl:variable name="alt" select="mirguidancepanel:non-empty-or-else(normalize-space($image/@alt), $title)" />
     <xsl:choose>
       <xsl:when test="$href">
@@ -165,10 +165,10 @@
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="about-button" as="element(about-button)" />
     <xsl:param name="title" as="xs:string" />
-    <xsl:param name="base-path" as="xs:string" />
+    <xsl:param name="alias-path" as="xs:string?" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($about-button/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $base-path, '')" />
+      $WebApplicationBaseURL, $alias-path, ())" />
     <xsl:variable name="mode" select="($about-button/@mode, 'genre')[1]" />
     <xsl:variable name="mods" select="$mycoreobject/metadata//mods:mods" />
     <xsl:variable name="mods-genre" select="substring-after(($mods/mods:genre[@type='intern']/@valueURI)[1],'#')" />
@@ -257,10 +257,10 @@
     <xsl:param name="derivate-id" as="xs:string" />
     <xsl:param name="main-file" as="xs:string" />
     <xsl:param name="item" as="element(item)" />
-    <xsl:param name="base-path" as="xs:string" />
+    <xsl:param name="alias-path" as="xs:string?" />
     <xsl:variable name="link" select="mirguidancepanel:select-one($item/link, $CurrentLang, $DefaultLang)" />
     <xsl:variable name="href" select="mirguidancepanel:choose-link-href($derivate-id, $main-file, $link,
-      $WebApplicationBaseURL, $base-path, '')" />
+      $WebApplicationBaseURL, $alias-path, ())" />
     <xsl:variable name="label" select="mirguidancepanel:label($item/label, $CurrentLang, $DefaultLang, 'n/a')" />
     <li>
       <xsl:choose>
