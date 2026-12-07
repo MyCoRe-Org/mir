@@ -179,8 +179,9 @@
           <xsl:with-param name="periodicalAsPartOf" select="'false'"/>
         </xsl:call-template> 
       </xsl:when>
-      <xsl:when test="$type = 'doctoralThesis' and ($mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='accepted'] and $degree)">
-        <!-- Für eine Dissertationen und Habilitationen sind Hochschulort, Prüfungsjahr und Hochschule obligatorisch. -->
+      <xsl:when test="$type = 'doctoralThesis' and ($mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='accepted' or @type='submitted'] and $degree)">
+        <!-- Für Dissertationen und Habilitationen sind Hochschulort, Prüfungsjahr und Hochschule obligatorisch. -->
+        <!-- Das Prüfungsjahr ist bei Dissertationen "zumeist das Datum der mündlichen Prüfung". -->
         <xsl:call-template name="XMDP_Document">
           <xsl:with-param name="documentType" select="$type"/>
           <xsl:with-param name="documentPublisher" select="$repositoryPublisher"/>
@@ -227,9 +228,7 @@
     
     <xsl:variable name="printThesisNote">
       <xsl:choose>
-        <xsl:when test="$mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='accepted']
-              and $degree
-            ">
+        <xsl:when test="$mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='accepted' or @type='submitted'] and $degree">
           <xsl:value-of select="'true'"/>
         </xsl:when>
         <xsl:otherwise>
@@ -744,11 +743,19 @@
 
   <xsl:template name="dateAccepted">
     <xsl:variable name="dateAccepted" select="$mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='accepted'][@encoding='w3cdtf']" />
-    <xsl:if test="$dateAccepted">
-      <dcterms:dateAccepted xsi:type="dcterms:W3CDTF">
-        <xsl:value-of select="$dateAccepted" />
-      </dcterms:dateAccepted>
-    </xsl:if>
+    <xsl:variable name="dateSubmitted" select="$mods/mods:originInfo[@eventType='creation']/mods:dateOther[@type='submitted'][@encoding='w3cdtf']" />
+    <xsl:choose>
+      <xsl:when test="$dateAccepted">
+        <dcterms:dateAccepted xsi:type="dcterms:W3CDTF">
+          <xsl:value-of select="$dateAccepted" />
+        </dcterms:dateAccepted>
+      </xsl:when>
+      <xsl:when test="$dateSubmitted">
+        <dcterms:dateAccepted xsi:type="dcterms:W3CDTF">
+          <xsl:value-of select="$dateSubmitted" />
+        </dcterms:dateAccepted>
+      </xsl:when>
+    </xsl:choose>
   </xsl:template>
   
   <xsl:template name="dateIssued">
