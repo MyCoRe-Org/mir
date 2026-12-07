@@ -28,9 +28,9 @@ import javax.xml.transform.TransformerException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.mycore.access.MCRAccessManager;
+import org.mycore.common.content.MCRBaseContent;
 import org.mycore.common.content.MCRContent;
 import org.mycore.common.content.MCRPathContent;
-import org.mycore.datamodel.common.MCRXMLMetadataManager;
 import org.mycore.datamodel.metadata.MCRMetadataManager;
 import org.mycore.datamodel.metadata.MCRObjectID;
 import org.mycore.datamodel.niofs.MCRPath;
@@ -89,7 +89,7 @@ public class MIRAliasContentServlet extends MCRContentServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND, "Object " + objectId + " does not exist.");
             return null;
         }
-        return transform(MCRXMLMetadataManager.obtainInstance().retrieveContent(objectId), request, response);
+        return transform(new MCRBaseContent(MCRMetadataManager.retrieveMCRExpandedObject(objectId)), request, response);
     }
 
     private MCRContent getFileContent(MCRObjectID objectId, MIRAliasTarget.File file, HttpServletRequest request,
