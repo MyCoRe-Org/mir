@@ -18,6 +18,7 @@
 
 package org.mycore.mir.migration;
 
+import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -25,20 +26,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 import javax.xml.validation.Validator;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jdom2.Document;
-import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
@@ -65,7 +65,9 @@ import org.mycore.frontend.cli.annotation.MCRCommand;
 import org.mycore.frontend.cli.annotation.MCRCommandGroup;
 import org.mycore.mir.alias.MIRAliasConfig;
 import org.mycore.resource.MCRResourceHelper;
+import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
 @MCRCommandGroup(name = "MIR migration 2026.12")
 public class MIRMigration202612Utils {
@@ -132,14 +134,7 @@ public class MIRMigration202612Utils {
 
         checkFileStatus(derivateIdString);
 
-        Document navigationDocument;
-        try {
-            MCRPath navigationPath = MCRPath.getPath(derivateIdString, "navigation.xml");
-            String navigationXml = Files.readString(navigationPath, StandardCharsets.UTF_8);
-            navigationDocument = new SAXBuilder().build(new StringReader(navigationXml));
-        } catch (JDOMException e) {
-            throw new MCRException("Parsing of " + derivateIdString + "/navigation.xml failed", e);
-        }
+        MCRPath navigationPath = MCRPath.getPath(derivateIdString, "navigation.xml");
 
         String navigationXsdPath = "xsd/mir/migration/navigation.xsd";
         URL navigationXsdUrl = MCRResourceHelper.getResourceUrl(navigationXsdPath);
@@ -148,13 +143,19 @@ public class MIRMigration202612Utils {
         schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
         schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
 
-        Schema schema = schemafactory.newSchema(navigationXsdUrl);
-        Validator validator = schema.newValidator();
+        CollectingErrorHandler errorHandler = new CollectingErrorHandler();
+        Validator validator = schemafactory.newSchema(navigationXsdUrl).newValidator();
+        validator.setErrorHandler(errorHandler);
 
-        try {
-            validator.validate(new JDOMSource(navigationDocument));
+        try (InputStream inputStream = Files.newInputStream(navigationPath)) {
+            validator.validate(new StreamSource(inputStream, navigationPath.toUri().toString()));
         } catch (SAXException e) {
-            LOGGER.warn("Validation of {}/navigation.xml failed", derivateIdString, e);
+            throw new MCRException("Parsing of " + derivateIdString + "/navigation.xml failed", e);
+        }
+
+        for (SAXParseException e : errorHandler.getExceptions()) {
+            LOGGER.warn("Invalid navigation file {}/navigation.xml#{}: {}",
+                derivateIdString, e.getLineNumber(), e.getMessage());
         }
 
     }
@@ -270,7 +271,7 @@ public class MIRMigration202612Utils {
         MCRDerivate derivate = MCRMetadataManager.retrieveMCRDerivate(derivateId);
 
         if (!migrationIsOngoing(derivate)) {
-            LOGGER.info("Migration of derivate {} is not yet ongoing", derivateIdString);
+            LOGGER.info("Migration of derivate {} is not ongoing", derivateIdString);
             return;
         }
 
@@ -419,6 +420,31 @@ public class MIRMigration202612Utils {
     private static String toAliasPath(String firstAliasPrefix, String alias) {
         return URLEncoder.encode(firstAliasPrefix, StandardCharsets.UTF_8)
             + "/" + URLEncoder.encode(alias, StandardCharsets.UTF_8) + "/";
+    }
+
+    private static class CollectingErrorHandler implements ErrorHandler {
+
+        private final List<SAXParseException> exceptions = new ArrayList<>();
+
+        @Override
+        public void warning(SAXParseException exception) {
+            exceptions.add(exception);
+        }
+
+        @Override
+        public void error(SAXParseException exception) {
+            exceptions.add(exception);
+        }
+
+        @Override
+        public void fatalError(SAXParseException exception) throws SAXException {
+            throw exception;
+        }
+
+        private List<SAXParseException> getExceptions() {
+            return Collections.unmodifiableList(exceptions);
+        }
+
     }
 
 }

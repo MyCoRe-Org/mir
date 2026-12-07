@@ -18,27 +18,32 @@
 
 package org.mycore.mir.guidance;
 
-import java.io.StringReader;
+import java.io.InputStream;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import javax.xml.XMLConstants;
-import javax.xml.validation.Schema;
+import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.SchemaFactory;
 import javax.xml.validation.Validator;
 
-import org.jdom2.Document;
-import org.jdom2.JDOMException;
-import org.jdom2.input.SAXBuilder;
-import org.jdom2.transform.JDOMSource;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.mycore.common.MCRException;
 import org.mycore.datamodel.niofs.MCRPath;
 import org.mycore.frontend.cli.annotation.MCRCommand;
 import org.mycore.frontend.cli.annotation.MCRCommandGroup;
 import org.mycore.resource.MCRResourceHelper;
+import org.xml.sax.ErrorHandler;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
 @MCRCommandGroup(name = "MIR Guidance Commands")
 public class MIRGuidanceCommands {
+
+    private static final Logger LOGGER = LogManager.getLogger();
 
     @MCRCommand(syntax = "verify guidance file {0} in derivate {1}", order = 20)
     public static void verifyGuidanceDerivate(String guidanceFileName, String derivateIdString) throws Exception {
@@ -48,14 +53,6 @@ public class MIRGuidanceCommands {
             throw new MCRException("File " + derivateIdString + "/" + guidanceFileName + " doesn't exist");
         }
 
-        Document guidanceDocument;
-        try {
-            String navigationXml = Files.readString(guidancePath, StandardCharsets.UTF_8);
-            guidanceDocument = new SAXBuilder().build(new StringReader(navigationXml));
-        } catch (JDOMException e) {
-            throw new MCRException("Parsing of " + derivateIdString + "/" + guidanceFileName + " failed", e);
-        }
-
         String guidanceXsdPath = "xsd/mir/guidance.xsd";
         URL guidanceXsdUrl = MCRResourceHelper.getResourceUrl(guidanceXsdPath);
 
@@ -63,13 +60,44 @@ public class MIRGuidanceCommands {
         schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
         schemafactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
 
-        Schema schema = schemafactory.newSchema(guidanceXsdUrl);
-        Validator validator = schema.newValidator();
+        CollectingErrorHandler errorHandler = new CollectingErrorHandler();
+        Validator validator = schemafactory.newSchema(guidanceXsdUrl).newValidator();
+        validator.setErrorHandler(errorHandler);
 
-        try {
-            validator.validate(new JDOMSource(guidanceDocument));
-        } catch (Exception e) {
-            throw new MCRException("Validation of " + derivateIdString + "/" + guidanceFileName + " failed", e);
+        try (InputStream inputStream = Files.newInputStream(guidancePath)) {
+            validator.validate(new StreamSource(inputStream, guidancePath.toUri().toString()));
+        } catch (SAXException e) {
+            throw new MCRException("Parsing of " + derivateIdString + "/guidance.xml failed", e);
+        }
+
+        for (SAXParseException e : errorHandler.getExceptions()) {
+            LOGGER.warn("Invalid guidance file {}/guidance.xml#{}: {}",
+                derivateIdString, e.getLineNumber(), e.getMessage());
+        }
+
+    }
+
+    private static class CollectingErrorHandler implements ErrorHandler {
+
+        private final List<SAXParseException> exceptions = new ArrayList<>();
+
+        @Override
+        public void warning(SAXParseException exception) {
+            exceptions.add(exception);
+        }
+
+        @Override
+        public void error(SAXParseException exception) {
+            exceptions.add(exception);
+        }
+
+        @Override
+        public void fatalError(SAXParseException exception) throws SAXException {
+            throw exception;
+        }
+
+        private List<SAXParseException> getExceptions() {
+            return Collections.unmodifiableList(exceptions);
         }
 
     }
