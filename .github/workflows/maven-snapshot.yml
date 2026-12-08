@@ -19,7 +19,6 @@ jobs:
     with:
       java-version: '25'
       setup-browser: true
-      project-setup: true
       docker-images: |
         mycoreorg/mir . Dockerfile
         mycoreorg/mir-solr mir-webapp/src/main/solr/

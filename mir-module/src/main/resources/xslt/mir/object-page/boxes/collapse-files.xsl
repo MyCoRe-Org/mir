@@ -61,7 +61,7 @@
               <xsl:for-each select="mycoreobject/structure/derobjects/derobject[mcracl:check-permission(@xlink:href, 'read')]">
                 <xsl:variable name="derId" select="@xlink:href" />
                 <xsl:variable name="derivateXML" select="document(concat('mcrobject:',$derId))" />
-                <xsl:variable name="derivateType" select="$derivateXML/mycorederivate/derivate/classifications/classification[@classid='derivate_types']/@categid" />
+                <xsl:variable name="derivateType" select="($derivateXML/mycorederivate/derivate/classifications/classification[@classid='derivate_types']/@categid)[1]" />
                 <xsl:variable name="derivateDisplayed" select="mcrderivate:is-display-enabled(@xlink:href, 'show-file-area')" />
                 <xsl:if test="$derivateDisplayed or mcracl:check-permission($derId, 'writedb')">
                   <div id="files{@xlink:href}" class="file_box">

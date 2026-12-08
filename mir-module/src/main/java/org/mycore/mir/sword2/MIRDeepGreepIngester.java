@@ -121,7 +121,9 @@ public class MIRDeepGreepIngester extends MIRSwordIngesterBase {
                     Files.copy(pdfIS, MCRPath.getPath(derivate.getId().toString(), fileName));
                     derivate.getDerivate().getInternals().setMainDoc(fileName);
                     MCRCategoryID derivateTypeId = new MCRCategoryID("derivate_types", "content");
-                    if (MCRCategoryDAO.obtainInstance().exist(derivateTypeId)) {
+                    boolean hasTypeClassification = derivate.getDerivate().getClassifications().stream()
+                        .anyMatch(classification -> derivateTypeId.getRootID().equals(classification.getClassId()));
+                    if (!hasTypeClassification && MCRCategoryDAO.obtainInstance().exist(derivateTypeId)) {
                         MCRMetaClassification derivateTypeClassification = new MCRMetaClassification(
                             "classification",
                             0,

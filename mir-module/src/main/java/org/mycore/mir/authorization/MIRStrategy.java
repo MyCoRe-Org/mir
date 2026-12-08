@@ -247,9 +247,13 @@ public class MIRStrategy implements MCRAccessCheckStrategy {
         String type = Stream.of(derivateId, objectId).filter(Objects::nonNull).map(MCRObjectID::getTypeId).findFirst()
             .get();
         List<MCRCategoryID> amc = getAccessMappedCategories(type, permission, accessClasses);
-        return Stream.of(derivateId, objectId)
-            .filter(Objects::nonNull)
-            .flatMap(id -> getAccessCategory(amc, id).stream())
+        List<MCRObjectID> ids = Stream.of(derivateId, objectId).filter(Objects::nonNull).toList();
+        return accessClasses.stream()
+            .map(accessClass -> amc.stream().filter(c -> accessClass.equals(c.getRootID())).toList())
+            .flatMap(categories -> ids.stream()
+                .flatMap(id -> getAccessCategory(categories, id).stream())
+                .findFirst()
+                .stream())
             .findFirst();
     }
 

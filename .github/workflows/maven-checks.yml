@@ -15,7 +15,6 @@ jobs:
     with:
       java-version: '25'
       setup-browser: true
-      project-setup: true
       maven-args: |
         --batch-mode -U install
         --batch-mode -T1C javadoc:javadoc javadoc:test-javadoc
