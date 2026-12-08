@@ -67,12 +67,12 @@ public class MIRGuidanceCommands {
         try (InputStream inputStream = Files.newInputStream(guidancePath)) {
             validator.validate(new StreamSource(inputStream, guidancePath.toUri().toString()));
         } catch (SAXException e) {
-            throw new MCRException("Parsing of " + derivateIdString + "/guidance.xml failed", e);
+            throw new MCRException("Parsing of " + derivateIdString + "/" + guidanceFileName + " failed", e);
         }
 
         for (SAXParseException e : errorHandler.getExceptions()) {
-            LOGGER.warn("Invalid guidance file {}/guidance.xml#{}: {}",
-                derivateIdString, e.getLineNumber(), e.getMessage());
+            LOGGER.warn("Invalid guidance file {}/{}#{}: {}",
+                derivateIdString, guidanceFileName, e.getLineNumber(), e.getMessage());
         }
 
     }

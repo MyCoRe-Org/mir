@@ -21,7 +21,6 @@ package org.mycore.mir.migration;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -99,18 +98,27 @@ public class MIRMigration202612Utils {
         guidanceCategory = new MCRCategoryImpl();
         guidanceCategory.setId(guidanceCategoryId);
 
-        String de = navigationCategory.getLabel("de").map(MCRLabel::getText).orElse("");
-        String en = navigationCategory.getLabel("de").map(MCRLabel::getText).orElse("");
+        if (navigationCategory != null) {
 
-        // use new labels for 'de' and 'en', if they equal 'Navigation', copy all other labels
-        for (MCRLabel label : navigationCategory.getLabels()) {
-            if ("de".equals(label.getLang()) && "Navigation".equals(de)) {
-                guidanceCategory.getLabels().add(new MCRLabel("de", "Wegweisung", null));
-            } else if ("en".equals(label.getLang()) && "Navigation".equals(en)) {
-                guidanceCategory.getLabels().add(new MCRLabel("en", "Guidance", null));
-            } else {
-                guidanceCategory.getLabels().add(label.clone());
+            String de = navigationCategory.getLabel("de").map(MCRLabel::getText).orElse("");
+            String en = navigationCategory.getLabel("en").map(MCRLabel::getText).orElse("");
+
+            // use new labels for 'de' and 'en', if they equal 'Navigation', copy all other labels
+            for (MCRLabel label : navigationCategory.getLabels()) {
+                if ("de".equals(label.getLang()) && "Navigation".equals(de)) {
+                    guidanceCategory.getLabels().add(new MCRLabel("de", "Wegweisung", null));
+                } else if ("en".equals(label.getLang()) && "Navigation".equals(en)) {
+                    guidanceCategory.getLabels().add(new MCRLabel("en", "Guidance", null));
+                } else {
+                    guidanceCategory.getLabels().add(label.clone());
+                }
             }
+
+        } else {
+
+            guidanceCategory.getLabels().add(new MCRLabel("de", "Wegweisung", null));
+            guidanceCategory.getLabels().add(new MCRLabel("en", "Guidance", null));
+
         }
 
         categoryDAO.addCategory(derivateTypesCategoryId, guidanceCategory);
@@ -408,18 +416,13 @@ public class MIRMigration202612Utils {
         transformer.setParameter("derivate-id", derivateId);
         transformer.setParameter("alias-enabled", aliasEnabled);
         if (aliasEnabled) {
-            transformer.setParameter("alias-path", toAliasPath(firstAliasPrefix.get(), alias.get()));
+            transformer.setParameter("alias-path", firstAliasPrefix.get() + "/" + alias.get() + "/");
         }
 
         JDOMResult result = new JDOMResult();
         transformer.transform(new JDOMSource(xml), result);
         return new Document(result.getResult());
 
-    }
-
-    private static String toAliasPath(String firstAliasPrefix, String alias) {
-        return URLEncoder.encode(firstAliasPrefix, StandardCharsets.UTF_8)
-            + "/" + URLEncoder.encode(alias, StandardCharsets.UTF_8) + "/";
     }
 
     private static class CollectingErrorHandler implements ErrorHandler {
