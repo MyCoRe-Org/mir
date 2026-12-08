@@ -19,37 +19,34 @@
   <!-- not yet migrated root element -->
   <xsl:template match="/item">
     <guidance>
-      <xsl:variable name="banner" select="navigation2guidance:normalize-ref(@banner)" />
-      <xsl:variable name="servlet-path" select="'servlets/MCRFileNodeServlet/'" />
-      <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
       <title>
         <xsl:apply-templates select="label" />
       </title>
-      <xsl:if test="$banner">
+      <xsl:if test="@banner">
+        <xsl:variable name="banner" select="navigation2guidance:normalize-ref(@banner)" />
+        <xsl:variable name="servlet-path" select="'servlets/MCRFileNodeServlet/'" />
+        <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
         <banner>
-          <xsl:if test="$banner">
-            <xsl:variable name="alias-ref-suffix" select="substring-after($banner, $alias-path)" />
-            <xsl:choose>
-              <xsl:when test="starts-with($banner, 'http://') or starts-with($banner, 'https://')">
-                <image href="{$banner}" />
-              </xsl:when>
-              <xsl:when test="contains($banner, '%')">
-                <image ref="{$banner}" />
-              </xsl:when>
-              <xsl:when test="$alias-enabled and ($banner, concat($banner, '/'))=$alias-path">
-                <image aref="" />
-              </xsl:when>
-              <xsl:when test="$alias-enabled and starts-with($banner, $alias-path)">
-                <image aref="{$alias-ref-suffix}" />
-              </xsl:when>
-              <xsl:when test="starts-with($banner, $servlet-derivate-path)">
-                <image file="{substring($banner, string-length($servlet-derivate-path) + 1)}" />
-              </xsl:when>
-              <xsl:otherwise>
-                <image ref="{$banner}" />
-              </xsl:otherwise>
-            </xsl:choose>
-          </xsl:if>
+          <xsl:choose>
+            <xsl:when test="starts-with($banner, 'http://') or starts-with($banner, 'https://')">
+              <image href="{$banner}" />
+            </xsl:when>
+            <xsl:when test="contains($banner, '%')">
+              <image ref="{$banner}" />
+            </xsl:when>
+            <xsl:when test="$alias-enabled and ($banner, concat($banner, '/'))=$alias-path">
+              <image aref="" />
+            </xsl:when>
+            <xsl:when test="$alias-enabled and starts-with($banner, $alias-path)">
+              <image aref="{substring-after($banner, $alias-path)}" />
+            </xsl:when>
+            <xsl:when test="starts-with($banner, $servlet-derivate-path)">
+              <image file="{substring($banner, string-length($servlet-derivate-path) + 1)}" />
+            </xsl:when>
+            <xsl:otherwise>
+              <image ref="{$banner}" />
+            </xsl:otherwise>
+          </xsl:choose>
         </banner>
       </xsl:if>
       <items search="true">
@@ -61,11 +58,10 @@
   <!-- not yet migrated inner element -->
   <xsl:template match="item">
     <item>
-      <xsl:variable name="ref" select="navigation2guidance:normalize-ref(@ref)" />
-      <xsl:variable name="servlet-path" select="'servlets/MCRDerivateContentTransformerServlet/'" />
-      <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
-      <xsl:if test="$ref">
-        <xsl:variable name="alias-ref-suffix" select="substring-after($ref, $alias-path)" />
+      <xsl:if test="@ref">
+        <xsl:variable name="ref" select="navigation2guidance:normalize-ref(@ref)" />
+        <xsl:variable name="servlet-path" select="'servlets/MCRDerivateContentTransformerServlet/'" />
+        <xsl:variable name="servlet-derivate-path" select="concat($servlet-path, $derivate-id, '/')" />
         <xsl:choose>
           <xsl:when test="starts-with($ref, 'http://') or starts-with($ref, 'https://')">
             <link href="{$ref}" />
@@ -77,7 +73,7 @@
             <link aref="" />
           </xsl:when>
           <xsl:when test="$alias-enabled and starts-with($ref, $alias-path)">
-            <link aref="{$alias-ref-suffix}" />
+            <link aref="{substring-after($ref, $alias-path)}" />
           </xsl:when>
           <xsl:when test="starts-with($ref, $servlet-derivate-path)">
             <link file="{substring($ref, string-length($servlet-derivate-path) + 1)}" />
@@ -90,7 +86,6 @@
       <xsl:apply-templates />
     </item>
   </xsl:template>
-
 
   <xsl:function name="navigation2guidance:normalize-ref" as="xs:string">
     <xsl:param name="ref" as="xs:string" />
