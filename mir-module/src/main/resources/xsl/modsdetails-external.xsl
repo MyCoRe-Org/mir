@@ -801,15 +801,25 @@
       <div class="hit_download_box">
         <xsl:choose>
         <!-- we got a derivate -->
-        <xsl:when test="../../../../structure/derobjects">
-          <xsl:variable name="identifier" select="../../../../@ID" />
-          <xsl:variable name="derivid" select="../../../../structure/derobjects/derobject[1]/@xlink:href" />
-          <xsl:variable name="derivate" select="document(concat('mcrobject:',$derivid))" />
-          <xsl:variable name="maindoc" select="$derivate/mycorederivate/derivate/internals/internal/@maindoc" />
+        <xsl:when test="../../../../structure/derobjects/derobject[maindoc]">
+          <xsl:variable name="derobjects" select="../../../../structure/derobjects/derobject" />
+          <!--Select the thumbnail with maindoc, otherwise first derivate with maindoc -->
+          <xsl:variable name="derivid">
+            <xsl:choose>
+              <xsl:when test="$derobjects[classification/@categid = 'thumbnail' and maindoc][1]">
+                <xsl:value-of select="$derobjects[classification/@categid = 'thumbnail' and maindoc][1]/@xlink:href"/>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:value-of select="$derobjects[maindoc][1]/@xlink:href"/>
+              </xsl:otherwise>
+            </xsl:choose>
+          </xsl:variable>
+          <xsl:variable name="derivate" select="$derobjects[@xlink:href = string($derivid)]"/>
+          <xsl:variable name="maindoc" select="$derivate/maindoc" />
           <xsl:variable name="contentType" select="document(concat('ifs:/',$derivid))/mcr_directory/children/child[name=$maindoc]/contentType" />
 
           <xsl:choose>
-            <xsl:when test="contains($MCR.Module-iview2.SupportedContentTypes, $contentType) or $contentType ='application/pdf'">
+            <xsl:when test="iview2:isFileSupported($maindoc) or translate(str:tokenize($maindoc, '.')[last()], 'PDF', 'pdf') = 'pdf'">
               <div class="hit_icon">
                 <xsl:choose>
                   <xsl:when test="not(mcrxsl:isCurrentUserGuestUser())">
@@ -835,6 +845,7 @@
                 <xsl:call-template name="iconLink">
                   <xsl:with-param name="baseURL" select="$WebApplicationBaseURL"/>
                   <xsl:with-param name="mimeType" select="$contentType"/>
+                  <xsl:with-param name="derivateMaindoc" select="$maindoc"/>
                 </xsl:call-template>
               </xsl:variable>
               <img class="hit_icon_overlay" src="{$iconLink}"/>
