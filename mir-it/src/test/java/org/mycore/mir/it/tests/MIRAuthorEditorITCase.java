@@ -26,6 +26,7 @@ import org.mycore.mir.it.model.MIRLanguage;
 import org.mycore.mir.it.model.MIRLicense;
 import org.mycore.mir.it.model.MIRTypeOfResource;
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
 
 public class MIRAuthorEditorITCase extends MIRITBase {
 
@@ -205,6 +206,25 @@ public class MIRAuthorEditorITCase extends MIRITBase {
         driver.waitAndFindElement(MCRBy.partialText(MIRTestData.SUB_TITLE));
         refAuthorRepeatedValidation();
         refBookCommonValidation();
+    }
+
+    @Test
+    public void testResearchDataDateTypeChange() {
+        publishEditorController.open(() -> Assert.assertTrue(publishEditorController.isPublishOpened()));
+        publishEditorController.selectType(MIRGenre.research_data, null);
+        publishEditorController.submit();
+
+        driver.waitUntilPageIsLoaded("MODS-Dokument erstellen");
+        editorController.setDateCreated(MIRTestData.CREATION_DATE);
+        editorController.setDateType("collection");
+
+        WebElement dateCaptured = editorController.getSimpleDateInput("mods:dateCaptured");
+        Assert.assertTrue("Input for collection date should be visible", dateCaptured.isDisplayed());
+        Assert.assertEquals(MIRTestData.CREATION_DATE, dateCaptured.getDomProperty("value"));
+
+        WebElement dateCreated = editorController.getSimpleDateInput("mods:dateCreated");
+        Assert.assertFalse("Input for creation date should be hidden", dateCreated.isDisplayed());
+        Assert.assertEquals("", dateCreated.getDomProperty("value"));
     }
 
     @Test
