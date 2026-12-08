@@ -19,13 +19,15 @@ import org.apache.logging.log4j.LogManager;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.mycore.access.MCRAccessManager;
 import org.mycore.access.mcrimpl.MCRAccessControlSystem;
 import org.mycore.backend.jpa.access.MCRJPAAccessStore;
 import org.mycore.backend.jpa.access.MCRJPARuleStore;
-import org.mycore.common.MCRJPATestCase;
 import org.mycore.common.MCRSessionMgr;
+import org.mycore.common.MCRStoreTestCase;
 import org.mycore.common.MCRSystemUserInformation;
 import org.mycore.common.config.MCRConfiguration2;
 import org.mycore.datamodel.classifications2.MCRCategLinkReference;
@@ -33,6 +35,7 @@ import org.mycore.datamodel.classifications2.MCRCategLinkService;
 import org.mycore.datamodel.classifications2.MCRCategLinkServiceFactory;
 import org.mycore.datamodel.classifications2.MCRCategoryID;
 import org.mycore.datamodel.common.MCRLinkTableManager;
+import org.mycore.datamodel.ifs2.MCRStoreManager;
 import org.mycore.datamodel.metadata.MCRObjectID;
 import org.mycore.frontend.cli.MCRCommandLineInterface;
 import org.mycore.frontend.cli.MCRCommandManager;
@@ -42,11 +45,14 @@ import org.mycore.mcr.acl.accesskey.model.MCRAccessKey;
 import org.mycore.user2.MCRUser;
 import org.mycore.user2.MCRUserManager;
 
-public class MIRStrategyTest extends MCRJPATestCase {
+public class MIRStrategyTest extends MCRStoreTestCase {
 
     MIRStrategy strategy;
 
     Path localTestDirectory;
+
+    @Rule
+    public TemporaryFolder contentStoreBaseDir = new TemporaryFolder();
 
     @Before
     public void setUp() throws Exception {
@@ -100,6 +106,7 @@ public class MIRStrategyTest extends MCRJPATestCase {
         assertEquals(0, MCRJPAAccessStore.getInstance().getDistinctStringIDs().size());
         assertEquals(0, MCRJPARuleStore.getInstance().retrieveAllIDs().size());
         ACLResetter.resetIDTable();
+        MCRStoreManager.removeStore("IFS2_mir_derivate");
         super.tearDown();
     }
 
@@ -107,6 +114,7 @@ public class MIRStrategyTest extends MCRJPATestCase {
     protected Map<String, String> getTestProperties() {
         final Map<String, String> testProperties = super.getTestProperties();
         testProperties.put("MCR.ACL.AccessKey.Strategy.AllowedObjectTypes", "mods,derivate");
+        testProperties.put("MCR.IFS.ContentStore.IFS2.BaseDir", contentStoreBaseDir.getRoot().getAbsolutePath());
         Path mirCliSrcMainPath = Paths.get("..", "mir-cli", "src", "main").toAbsolutePath().normalize();
         testProperties.putAll(Map.ofEntries(
             Map.entry("app.home", mirCliSrcMainPath.toString()),
@@ -216,6 +224,30 @@ public class MIRStrategyTest extends MCRJPATestCase {
         assertFalse(strategy.checkPermission(mir_mods_00004711.toString(), MCRAccessManager.PERMISSION_DELETE));
         assertTrue(strategy.checkPermission(mir_mods_00004711.toString(), MCRAccessManager.PERMISSION_VIEW));
         assertTrue(strategy.checkPermission(mir_mods_00004711.toString(), MCRAccessManager.PERMISSION_PREVIEW));
+    }
+
+    @Test
+    public void checkObjectStateBeforeDerivateAccess() throws Exception {
+        loadTestData();
+        final MCRObjectID mir_mods_00004711 = MCRObjectID.getInstance("mir_mods_00004711");
+        final MCRObjectID mir_derivate_00004711 = MCRObjectID.getInstance("mir_derivate_00004711");
+        MCRLinkTableManager.instance().addReferenceLink(mir_mods_00004711, mir_derivate_00004711,
+            MCRLinkTableManager.ENTRY_TYPE_DERIVATE, "");
+        final MCRCategLinkService categLinkService = MCRCategLinkServiceFactory.getInstance();
+        categLinkService.setLinks(new MCRCategLinkReference(mir_derivate_00004711),
+            List.of(MCRCategoryID.fromString("mir_access:unlimited")));
+        MCRSessionMgr.getCurrentSession().setUserInformation(MCRSystemUserInformation.getGuestInstance());
+        assertTrue(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
+
+        categLinkService.setLinks(new MCRCategLinkReference(mir_mods_00004711),
+            List.of(MCRCategoryID.fromString("state:blocked")));
+
+        assertFalse(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
+        assertFalse(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_VIEW));
+        MCRUser junitEditorUser = new MCRUser("junitEditor");
+        junitEditorUser.assignRole("editor");
+        MCRSessionMgr.getCurrentSession().setUserInformation(junitEditorUser);
+        assertTrue(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
     }
 
     private void loadTestData() throws Exception {
