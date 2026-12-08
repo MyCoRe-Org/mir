@@ -559,4 +559,13 @@ public class MIRModsEditorController extends MIREditorController {
         setInputText("mods:dateCreated", dateCreated);
     }
 
+    public void setDateType(String eventType) {
+        new Select(driver.waitAndFindElement(By.cssSelector("select.date-select"))).selectByValue(eventType);
+    }
+
+    public WebElement getSimpleDateInput(String childElementName) {
+        return driver.waitAndFindElement(By.xpath(
+            ".//div[contains(@class, 'date-simple')]/input[contains(@name, '" + childElementName + "')]"));
+    }
+
 }

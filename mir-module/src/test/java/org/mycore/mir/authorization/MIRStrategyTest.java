@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mycore.access.MCRAccessManager;
 import org.mycore.access.mcrimpl.MCRAccessControlSystem;
 import org.mycore.access.mcrimpl.MCRAccessStore;
@@ -32,6 +33,7 @@ import org.mycore.datamodel.classifications2.MCRCategLinkService;
 import org.mycore.datamodel.classifications2.MCRCategLinkServiceFactory;
 import org.mycore.datamodel.classifications2.MCRCategoryID;
 import org.mycore.datamodel.common.MCRLinkTableManager;
+import org.mycore.datamodel.ifs2.MCRStoreManager;
 import org.mycore.datamodel.metadata.MCRObjectID;
 import org.mycore.frontend.cli.MCRCommandLineInterface;
 import org.mycore.frontend.cli.MCRCommandManager;
@@ -39,17 +41,23 @@ import org.mycore.mcr.acl.accesskey.dto.MCRAccessKeyDto;
 import org.mycore.mcr.acl.accesskey.service.MCRAccessKeyServiceFactory;
 import org.mycore.resource.MCRResourceHelper;
 import org.mycore.test.MCRJPAExtension;
+import org.mycore.test.MCRMetadataExtension;
 import org.mycore.test.MyCoReTest;
+import org.mycore.user2.MCRRoleManager;
 import org.mycore.user2.MCRUser;
 import org.mycore.user2.MCRUserManager;
 
 @MyCoReTest
 @ExtendWith(MCRJPAExtension.class)
+@ExtendWith(MCRMetadataExtension.class)
 public class MIRStrategyTest {
 
     MIRStrategy strategy;
 
     Path localTestDirectory;
+
+    @TempDir
+    Path contentStoreBaseDir;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -104,10 +112,12 @@ public class MIRStrategyTest {
         assertEquals(0, MCRAccessStore.obtainInstance().getDistinctStringIDs().size());
         assertEquals(0, MCRRuleStore.obtainInstance().retrieveAllIDs().size());
         ACLResetter.resetIDTable();
+        MCRStoreManager.removeStore("IFS2_mir_derivate");
     }
 
     protected void setTestProperties() {
         MCRConfiguration2.set("MCR.ACL.AccessKey.Strategy.AllowedObjectTypes", "mods,derivate");
+        MCRConfiguration2.set("MCR.IFS.ContentStore.IFS2.BaseDir", contentStoreBaseDir.toAbsolutePath().toString());
         Path mirCliSrcMainPath = Paths.get("..", "mir-cli", "src", "main").toAbsolutePath().normalize();
         MCRConfiguration2.set("app.home", mirCliSrcMainPath.toString());
         MCRConfiguration2.set("acl-description.admins", "administrators only");
@@ -220,6 +230,30 @@ public class MIRStrategyTest {
         assertTrue(strategy.checkPermission(mir_mods_00004711.toString(), MCRAccessManager.PERMISSION_PREVIEW));
     }
 
+    @Test
+    public void checkObjectStateBeforeDerivateAccess() throws Exception {
+        loadTestData();
+        final MCRObjectID mir_mods_00004711 = MCRObjectID.getInstance("mir_mods_00004711");
+        final MCRObjectID mir_derivate_00004711 = MCRObjectID.getInstance("mir_derivate_00004711");
+        MCRLinkTableManager.getInstance().addReferenceLink(mir_mods_00004711, mir_derivate_00004711,
+            MCRLinkTableManager.ENTRY_TYPE_DERIVATE, "");
+        final MCRCategLinkService categLinkService = MCRCategLinkServiceFactory.obtainInstance();
+        categLinkService.setLinks(new MCRCategLinkReference(mir_derivate_00004711),
+            List.of(MCRCategoryID.ofString("mir_access:unlimited")));
+        MCRSessionMgr.getCurrentSession().setUserInformation(MCRSystemUserInformation.GUEST);
+        assertTrue(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
+
+        categLinkService.setLinks(new MCRCategLinkReference(mir_mods_00004711),
+            List.of(MCRCategoryID.ofString("state:blocked")));
+
+        assertFalse(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
+        assertFalse(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_VIEW));
+        MCRUser junitEditorUser = new MCRUser("junitEditor");
+        junitEditorUser.assignRole("editor");
+        MCRSessionMgr.getCurrentSession().setUserInformation(junitEditorUser);
+        assertTrue(strategy.checkPermission(mir_derivate_00004711.toString(), MCRAccessManager.PERMISSION_READ));
+    }
+
     private void loadTestData() throws Exception {
         requireLocalTestFiles();
         //remove org.mycore.services.staticcontent.MCRStaticContentEventHandler
@@ -227,7 +261,10 @@ public class MIRStrategyTest {
         MCRSessionMgr.getCurrentSession().setUserInformation(MCRSystemUserInformation.SUPER_USER);
         executeCommands(List.of(
             "load classification from file " + localTestDirectory.resolve("class").resolve("state.xml"),
-            "load classification from file " + localTestDirectory.resolve("class").resolve("mcr-roles.xml"),
+            "load classification from file " + localTestDirectory.resolve("class").resolve("mcr-roles.xml")));
+        // refresh static role cache, avoids ConcurrentModificationException in MCRTransientUser
+        MCRRoleManager.getRole("admin");
+        executeCommands(List.of(
             "load all objects from directory " + localTestDirectory.resolve("objects"),
             "load all derivates from directory " + localTestDirectory.resolve("derivates")));
     }
