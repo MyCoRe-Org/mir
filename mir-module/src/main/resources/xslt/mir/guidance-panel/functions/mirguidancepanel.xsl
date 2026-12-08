@@ -172,10 +172,10 @@
     <xsl:variable name="ref" select="$element/@ref" />
     <xsl:variable name="aref" select="$element/@aref" />
     <xsl:variable name="file" select="$element/@file" />
-    <xsl:if test="count((@href, @ref, @aref, @file)) gt 1">
+    <xsl:if test="count(($href, $ref, $aref, $file)) gt 1">
       <xsl:message terminate="no" expand-text="yes">
         Warning: Element {name($element)} in file {$derivate-id}/{$main-file} has conflicting attributes:
-        {string-join((@href, @ref, @aref, @file)
+        {string-join(($href, $ref, $aref, $file)
         /concat(name(), '=&quot;', normalize-space(.), '&quot;'), ' / ')}.
       </xsl:message>
     </xsl:if>
