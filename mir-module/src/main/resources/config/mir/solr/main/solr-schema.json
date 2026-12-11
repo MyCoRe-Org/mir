@@ -80,13 +80,6 @@
   },
   {
     "add-dynamic-field": {
-      "name": "mods.relatedItem*",
-      "type": "string",
-      "multiValued": true
-    }
-  },
-  {
-    "add-dynamic-field": {
       "name": "mods.part.order*",
       "type": "pint"
     }
