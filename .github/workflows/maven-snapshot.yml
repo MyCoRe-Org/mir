@@ -6,6 +6,11 @@ on:
       - main
       - '[0-9][0-9][0-9][0-9].[0-9][0-9].x'
   workflow_dispatch:
+    inputs:
+      # set by dispatch-downstream and the snapshot refresh, the summary links back to their run
+      dispatched-by:
+        description: URL of the run that started this one, empty when started by hand
+        required: false
 
 permissions:
   contents: read
