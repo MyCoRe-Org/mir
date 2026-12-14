@@ -35,8 +35,13 @@
                       <xsl:value-of select="mcri18n:translate-with-params('component.mods.metaData.dictionary.accessCondition.embargo.available',$embargoDate)" />
                     </xsl:when>
                     <xsl:when test="mycoreobject/metadata/def.modsContainer/modsContainer/mods:mods/mods:accessCondition[@type='restriction on access'][substring-after(@xlink:href,'#')='intern']">
-                      <xsl:copy-of
-                        select="parse-xml-fragment(mcri18n:translate-with-params('mir.derivate.no_access.intern', mirstrutils:escape-xml($loginURL)))/node()" />
+                      <xsl:variable name="message" select="mcri18n:translate-with-params('mir.derivate.no_access.intern', mirstrutils:escape-xml($loginURL))" />
+                      <xsl:try>
+                        <xsl:copy-of select="parse-xml-fragment($message)/node()" />
+                        <xsl:catch>
+                          <xsl:value-of select="$message" />
+                        </xsl:catch>
+                      </xsl:try>
                     </xsl:when>
                     <xsl:when test="mycoreobject/metadata/def.modsContainer/modsContainer/mods:mods/mods:accessCondition[@type='restriction on access'][substring-after(@xlink:href,'#')='ipAddressRange']">
                       <xsl:value-of select="mcri18n:translate('mir.derivate.no_access.ipAddressRange')" />
