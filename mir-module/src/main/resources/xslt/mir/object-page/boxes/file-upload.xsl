@@ -30,14 +30,11 @@
           </xsl:choose>
           <div class="card-body">
             <i class="fas fa-upload"></i>
-            <xsl:variable name="message" select="mcri18n:translate('mir.upload.drop.derivate')"/>
-            <xsl:text> </xsl:text>
-            <xsl:try>
-              <xsl:copy-of select="parse-xml-fragment($message)/node()"/>
-              <xsl:catch>
-                <xsl:value-of select="$message"/>
-              </xsl:catch>
-            </xsl:try>
+            <xsl:value-of select="concat(' ', mcri18n:translate('mir.upload.drop.derivate'), ' ')"/>
+            <a href="#" class="mcr-upload-show">
+              <xsl:value-of select="mcri18n:translate('mir.upload.drop.derivate.browse')"/>
+            </a>
+            <xsl:text>.</xsl:text>
           </div>  
         </div>
         <script>
