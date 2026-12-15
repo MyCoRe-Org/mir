@@ -17,39 +17,38 @@
  */
 
 export class SearchProviderRegistry {
+  private static _searchProviderMap: Record<string, SearchProvider> = {};
 
-    private static _searchProviderMap: Record<string, SearchProvider> = {};
+  public static addPersonSearchProvider(id: string, provider: SearchProvider) {
+    this._searchProviderMap[id] = provider;
+  }
 
-    public static addPersonSearchProvider(id: string, provider: SearchProvider) {
-        this._searchProviderMap[id] = provider;
-    }
-
-    public static getProviders() {
-        return Object.values(this._searchProviderMap);
-    }
+  public static getProviders() {
+    return Object.values(this._searchProviderMap);
+  }
 }
 
 export interface SearchProvider {
-    name: string;
+  name: string;
 
-    searchPerson(searchTerm: string): Promise<NameSearchResult[]>;
+  searchPerson(searchTerm: string): Promise<NameSearchResult[]>;
 }
 
 export interface NameSearchResult {
-    id: string; // a id that needs to be unique in all results (you should just generate a UUID), can change in next request
-    displayForm: string;
-    identifier: Identifier[];
-    metadata: GenericMetadata[];
-    person: boolean;
+  id: string; // a id that needs to be unique in all results (you should just generate a UUID), can change in next request
+  displayForm: string;
+  identifier: Identifier[];
+  metadata: GenericMetadata[];
+  person: boolean;
 }
 
 export interface GenericMetadata {
-    label: string;
-    value: string;
-    id: string;
+  label: string;
+  value: string;
+  id: string;
 }
 
 export interface Identifier {
-    type: string;
-    value: string;
+  type: string;
+  value: string;
 }

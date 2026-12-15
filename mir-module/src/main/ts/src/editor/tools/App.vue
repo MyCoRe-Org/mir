@@ -1,16 +1,13 @@
 <template>
-    <editor-wrapper :labelledby="labelledby"></editor-wrapper>
+  <editor-wrapper :labelledby="labelledby"></editor-wrapper>
 </template>
 
 <script lang="ts" setup>
-import EditorWrapper from "./components/editor-wrapper.vue";
+import EditorWrapper from './components/editor-wrapper.vue';
 
 defineProps<{
-    labelledby?: string;
+  labelledby?: string;
 }>();
-
 </script>
 
-<style>
-
-</style>
+<style></style>

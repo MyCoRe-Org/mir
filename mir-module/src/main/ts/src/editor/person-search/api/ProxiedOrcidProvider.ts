@@ -16,54 +16,76 @@
  *  along with MyCoRe.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
-import {GenericMetadata, Identifier, NameSearchResult, SearchProvider, SearchProviderRegistry} from "./SearchProvider";
-import {uuid} from "./Utils";
-import {i18n} from "./I18N";
+import {
+  GenericMetadata,
+  Identifier,
+  NameSearchResult,
+  SearchProvider,
+  SearchProviderRegistry,
+} from './SearchProvider';
+import { uuid } from './Utils';
+import { i18n } from './I18N';
 
 export class ProxiedOrcidProvider implements SearchProvider {
-    name = "Orcid";
+  name = 'Orcid';
 
-    static init() {
-        if (import.meta.env.DEV) {
-            return;
-        }
-        if (SearchProviderRegistry.getProviders().filter(p => p instanceof ProxiedOrcidProvider).length == 0) {
-            SearchProviderRegistry.addPersonSearchProvider("Orcid", new ProxiedOrcidProvider());
-        }
+  static init() {
+    if (import.meta.env.DEV) {
+      return;
+    }
+    if (
+      SearchProviderRegistry.getProviders().filter(
+        p => p instanceof ProxiedOrcidProvider
+      ).length == 0
+    ) {
+      SearchProviderRegistry.addPersonSearchProvider(
+        'Orcid',
+        new ProxiedOrcidProvider()
+      );
+    }
+  }
+
+  async searchPerson(searchTerm: string): Promise<NameSearchResult[]> {
+    const response = await fetch(
+      `${this.url}?q=${encodeURIComponent(searchTerm)}`
+    );
+    const json = await response.json();
+    const result = [];
+    for (const orcidPerson of json) {
+      if (orcidPerson.type == 'personal') {
+        const person: NameSearchResult = {
+          id: uuid(),
+          displayForm: orcidPerson.label,
+          identifier: [] as Identifier[],
+          metadata: [] as GenericMetadata[],
+          person: true,
+        };
+
+        person.metadata.push({
+          id: uuid(),
+          label: await i18n('mir.namePart.given'),
+          value: orcidPerson.forename,
+        });
+        person.metadata.push({
+          id: uuid(),
+          label: await i18n('mir.namePart.family '),
+          value: orcidPerson.sureName,
+        });
+        person.identifier.push({
+          type: 'orcid',
+          value: orcidPerson.value.substr('https://orcid.org/'.length),
+        });
+
+        result.push(person);
+      }
     }
 
-    async searchPerson(searchTerm: string): Promise<NameSearchResult[]> {
-        const response = await fetch(`${this.url}?q=${encodeURIComponent(searchTerm)}`);
-        const json = await response.json();
-        const result = [];
-        for (const orcidPerson of json) {
-            if (orcidPerson.type == "personal") {
+    return result;
+  }
 
-                const person: NameSearchResult = {
-                    id: uuid(),
-                    displayForm: orcidPerson.label,
-                    identifier: [] as Identifier[],
-                    metadata: [] as GenericMetadata[],
-                    person: true
-                }
-
-                person.metadata.push({id: uuid(), label: await i18n("mir.namePart.given"), value: orcidPerson.forename})
-                person.metadata.push({
-                    id: uuid(),
-                    label: await i18n("mir.namePart.family "),
-                    value: orcidPerson.sureName
-                })
-                person.identifier.push({type: "orcid", value: orcidPerson.value.substr("https://orcid.org/".length)});
-
-                result.push(person);
-            }
-        }
-
-        return result;
-    }
-
-    get url() {
-        return (window as any)["webApplicationBaseURL"] + "servlets/MIROrcidServlet"
-    }
+  get url() {
+    return (
+      (window as any)['webApplicationBaseURL'] + 'servlets/MIROrcidServlet'
+    );
+  }
 }

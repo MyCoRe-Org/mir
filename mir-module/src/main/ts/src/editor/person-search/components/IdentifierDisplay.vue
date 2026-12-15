@@ -17,40 +17,41 @@
   -->
 
 <template>
-  <span><span class="identifier-key">{{ type }}</span><a class="identifier-value" :href="url">{{ value }}</a> </span>
+  <span
+    ><span class="identifier-key">{{ type }}</span
+    ><a class="identifier-value" :href="url">{{ value }}</a>
+  </span>
 </template>
 
 <script setup lang="ts">
+import { computed, defineProps } from 'vue';
 
-import { computed, defineProps } from "vue";
-
-const props = defineProps< {
-    value: string,
-    type: string
+const props = defineProps<{
+  value: string;
+  type: string;
 }>();
 
 const url = computed(() => {
-    switch (props.type.toLowerCase()) {
-        case "orcid":
-            return `https://orcid.org/${props.value}`;
-        case "gnd":
-            return `http://d-nb.info/gnd/${props.value}`;
-        case "viaf":
-            return `https://viaf.org/viaf/${props.value}/`;
-        case "loc":
-            return `https://id.loc.gov/authorities/names/${props.value}.html`
-        case "grid":
-            return `https://www.grid.ac/institutes/${props.value}`;
-        case "isni":
-            return `https://isni.org/isni/${props.value.replaceAll(/ /g, '')}`;
-        case "wikidata":
-            return `https://www.wikidata.org/wiki/${props.value}`;
-        case "ror":
-            return `https://ror.org/${props.value}`;
-        default:
-            return props.value;
-    }
-
+  switch (props.type.toLowerCase()) {
+    case 'orcid':
+      return `https://orcid.org/${props.value}`;
+    case 'gnd':
+      return `http://d-nb.info/gnd/${props.value}`;
+    case 'viaf':
+      return `https://viaf.org/viaf/${props.value}/`;
+    case 'loc':
+      return `https://id.loc.gov/authorities/names/${props.value}.html`;
+    case 'grid':
+      return `https://www.grid.ac/institutes/${props.value}`;
+    case 'isni':
+      return `https://isni.org/isni/${props.value.replaceAll(/ /g, '')}`;
+    case 'wikidata':
+      return `https://www.wikidata.org/wiki/${props.value}`;
+    case 'ror':
+      return `https://ror.org/${props.value}`;
+    default:
+      return props.value;
+  }
 });
 </script>
 
