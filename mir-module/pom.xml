@@ -111,7 +111,7 @@
             <phase>process-resources</phase>
             <configuration>
               <arguments>install</arguments>
-              <workingDirectory>src/main/ts</workingDirectory>
+              <workingDirectory>src/main/frontend</workingDirectory>
             </configuration>
           </execution>
           <execution>
@@ -122,7 +122,18 @@
             <phase>process-resources</phase>
             <configuration>
               <arguments>build</arguments>
-              <workingDirectory>src/main/ts</workingDirectory>
+              <workingDirectory>src/main/frontend</workingDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>yarn-test-ts</id>
+            <goals>
+              <goal>yarn</goal>
+            </goals>
+            <phase>test</phase>
+            <configuration>
+              <arguments>test</arguments>
+              <workingDirectory>src/main/frontend</workingDirectory>
             </configuration>
           </execution>
         </executions>

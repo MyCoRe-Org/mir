@@ -23,9 +23,7 @@ updates:
     directories:
       - "/mir-layout"
       - "/mir-module"
-      - "/mir-module/src/main/ts"
-      - "/mir-webapp/src/main/vue/editor-tools"
-      - "/mir-webapp/src/main/vue/name-search"
+      - "/mir-module/src/main/frontend"
       - "/mir-wizard"
     schedule:
       interval: "monthly"
