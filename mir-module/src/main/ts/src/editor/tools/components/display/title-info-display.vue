@@ -6,38 +6,62 @@
       :href="props.titleInfo.valueURI"
       target="_blank"
     >
-      <span v-for="title in props.titleInfo.title" class="me-1">{{
+      <span v-for="(title, i) in props.titleInfo.title" :key="i" class="me-1">{{
         title
       }}</span>
-      <span v-for="subtitle in props.titleInfo.subTitle" class="me-1">{{
-        subtitle
-      }}</span>
-      <span v-for="partNumber in props.titleInfo.partNumber" class="me-1">{{
-        partNumber
-      }}</span>
-      <span v-for="partName in props.titleInfo.partName" class="me-1">{{
-        partName
-      }}</span>
-      <span v-for="nonSort in props.titleInfo.nonSort" class="me-1">{{
-        nonSort
-      }}</span>
+      <span
+        v-for="(subtitle, i) in props.titleInfo.subTitle"
+        :key="i"
+        class="me-1"
+        >{{ subtitle }}</span
+      >
+      <span
+        v-for="(partNumber, i) in props.titleInfo.partNumber"
+        :key="i"
+        class="me-1"
+        >{{ partNumber }}</span
+      >
+      <span
+        v-for="(partName, i) in props.titleInfo.partName"
+        :key="i"
+        class="me-1"
+        >{{ partName }}</span
+      >
+      <span
+        v-for="(nonSort, i) in props.titleInfo.nonSort"
+        :key="i"
+        class="me-1"
+        >{{ nonSort }}</span
+      >
     </a>
     <span v-else>
-      <span v-for="title in props.titleInfo.title" class="me-1">{{
+      <span v-for="(title, i) in props.titleInfo.title" :key="i" class="me-1">{{
         title
       }}</span>
-      <span v-for="subtitle in props.titleInfo.subTitle" class="me-1">{{
-        subtitle
-      }}</span>
-      <span v-for="partNumber in props.titleInfo.partNumber" class="me-1">{{
-        partNumber
-      }}</span>
-      <span v-for="partName in props.titleInfo.partName" class="me-1">{{
-        partName
-      }}</span>
-      <span v-for="nonSort in props.titleInfo.nonSort" class="me-1">{{
-        nonSort
-      }}</span>
+      <span
+        v-for="(subtitle, i) in props.titleInfo.subTitle"
+        :key="i"
+        class="me-1"
+        >{{ subtitle }}</span
+      >
+      <span
+        v-for="(partNumber, i) in props.titleInfo.partNumber"
+        :key="i"
+        class="me-1"
+        >{{ partNumber }}</span
+      >
+      <span
+        v-for="(partName, i) in props.titleInfo.partName"
+        :key="i"
+        class="me-1"
+        >{{ partName }}</span
+      >
+      <span
+        v-for="(nonSort, i) in props.titleInfo.nonSort"
+        :key="i"
+        class="me-1"
+        >{{ nonSort }}</span
+      >
     </span>
     <box-popover
       v-if="props.mode == 'editor'"

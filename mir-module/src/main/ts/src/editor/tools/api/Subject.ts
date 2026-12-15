@@ -25,6 +25,8 @@ export interface Subject extends Authority {
   >;
 }
 
+export type SubjectElement = Subject['children'][number];
+
 export interface SubjectChild<T extends string> {
   type: T;
 }

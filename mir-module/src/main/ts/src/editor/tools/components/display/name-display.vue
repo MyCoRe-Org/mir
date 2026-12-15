@@ -54,9 +54,10 @@
           {{ i18n['mir.details.popover.type.' + props.name.nameType] }}
         </dd>
         <name-identifier-display
-          :type="(id as any).type"
+          :type="id.type ?? ''"
           :value="id.text"
-          v-for="id in props.name.nameIdentifier"
+          v-for="(id, i) in props.name.nameIdentifier"
+          :key="i"
         />
       </dl>
     </box-popover>

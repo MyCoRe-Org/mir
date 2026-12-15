@@ -160,10 +160,10 @@ const props = defineProps<{
 }>();
 
 const model = reactive({
-  searchType: null as any,
+  searchType: null as 'Polygon' | 'Point' | null,
 });
 
-const view = ref<any>(null);
+const view = ref<View | null>(null);
 
 const cartographics = useVModel(props, 'modelValue', emit);
 
@@ -191,7 +191,7 @@ onMounted(() => {
       const flatCoord = coord.flat(1);
       const extent = boundingExtent(flatCoord);
       if (!isEmpty(extent)) {
-        (view.value as View).fit(extent, { maxZoom: 12 });
+        view.value.fit(extent, { maxZoom: 12 });
       }
     }
   });

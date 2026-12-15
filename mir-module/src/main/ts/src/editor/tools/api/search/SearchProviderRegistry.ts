@@ -2,7 +2,9 @@ import { LobidSearchProvider } from './LobidSearchProvider';
 import { DanteSearchProvider } from './DanteSearchProvider';
 import { SearchProvider } from './SearchProvider';
 
-export type SearchProviderConstructor = new (config: any) => SearchProvider;
+export type SearchProviderConstructor = new (
+  config: Record<string, string>
+) => SearchProvider;
 
 export const SearchProviderClasses: Record<string, SearchProviderConstructor> =
   {
@@ -25,7 +27,7 @@ if (typeof window !== 'undefined') {
 
 export function createProviderInstance(
   type: string,
-  config: any
+  config: Record<string, string>
 ): SearchProvider | null {
   const win = typeof window !== 'undefined' ? window : undefined;
   const ProviderClass =

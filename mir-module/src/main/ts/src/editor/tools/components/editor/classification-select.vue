@@ -6,7 +6,11 @@
     <option v-if="props.emptyLabel" :value="undefined">
       {{ props.emptyLabel }}
     </option>
-    <option v-for="option in model.options" :value="option.value">
+    <option
+      v-for="option in model.options"
+      :key="option.value"
+      :value="option.value"
+    >
       {{ option.label }}
     </option>
   </select>
@@ -14,6 +18,21 @@
 
 <script lang="ts" setup>
 import { defineProps, defineEmits, watch, reactive, onMounted } from 'vue';
+
+interface ClassificationLabel {
+  lang: string;
+  text: string;
+}
+
+interface ClassificationCategory {
+  ID: string;
+  labels: ClassificationLabel[];
+}
+
+interface ClassificationOption {
+  value: string;
+  label: string | null;
+}
 
 const props = defineProps<{
   url: string;
@@ -23,7 +42,7 @@ const props = defineProps<{
 
 const model = reactive({
   value: props.modelValue,
-  options: [] as Array<any>,
+  options: [] as ClassificationOption[],
   currentLoadingURL: null as string | null,
 });
 
@@ -69,23 +88,23 @@ const loadClassification = async (classURL: string) => {
       Accept: 'application/json',
     },
   });
-  const data = await response.json();
+  const data: { categories: ClassificationCategory[] } = await response.json();
 
   for (const categ of data.categories) {
     model.options.push(convertCategory(categ));
   }
 };
 
-const convertCategory = (categ: any) => {
+const convertCategory = (categ: ClassificationCategory) => {
   return {
-    value: (categ.ID as string).toLowerCase(),
+    value: categ.ID.toLowerCase(),
     label: findLabel(categ),
   };
 };
 
 const findLabel = (
-  categ: any,
-  lang: string = (window as any).currentLang,
+  categ: ClassificationCategory,
+  lang: string = window.currentLang,
   fallback = true
 ) => {
   for (let labelIndex in categ.labels) {

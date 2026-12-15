@@ -1,6 +1,6 @@
 <template>
   <div class="row mt-2">
-    <div class="col-12" v-for="(object, i) in model.value">
+    <div v-for="(object, i) in model.value" :key="i" class="col-12">
       <div class="row mt-2">
         <div class="col-3">
           <slot name="label" :object="object" :index="i"></slot>
@@ -9,7 +9,7 @@
           <slot name="displayContent" :object="object" :index="i" />
         </div>
         <div class="col-2">
-          <repeater
+          <repeater-buttons
             :plusEnabled="true"
             :minusEnabled="true"
             :plusVisible="true"
@@ -51,30 +51,30 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { reactive, watch } from 'vue';
-import repeater from './repeater.vue';
+<script setup lang="ts" generic="T">
+import { reactive, VNode, watch } from 'vue';
+import RepeaterButtons from './repeater-buttons.vue';
 import { provideTranslations } from '../../api/I18N';
 
 const i18n = provideTranslations(['mir.editor.repeater.plus']);
 
 interface Props {
-  defaultContent: any;
-  modelValue: Array<any>;
+  defaultContent: T;
+  modelValue: T[];
 }
 
 const props = defineProps<Props>();
 
 const emit = defineEmits(['update:modelValue', 'addDefault']);
 
-const slots = defineSlots<{
-  label: { object?: any; index: number };
-  displayContent: { object: any; index: number };
+defineSlots<{
+  label(props: { object: T | null; index: number }): VNode[];
+  displayContent(props: { object: T; index: number }): VNode[];
 }>();
 
 const model = reactive({
   value: props.modelValue,
-});
+}) as { value: T[] };
 
 watch(
   () => props.modelValue,
@@ -86,18 +86,18 @@ watch(
   }
 );
 
-const removeChild = (subjectChild: any, i: number) => {
+const removeChild = (subjectChild: T, i: number) => {
   model.value.splice(i, 1);
   emit('update:modelValue', model.value);
 };
 
-const moveChildUp = (subjectChild: any, i: number) => {
+const moveChildUp = (subjectChild: T, i: number) => {
   model.value.splice(i, 1);
   model.value.splice(i - 1, 0, subjectChild);
   emit('update:modelValue', model.value);
 };
 
-const moveChildDown = (subjectChild: any, i: number) => {
+const moveChildDown = (subjectChild: T, i: number) => {
   model.value.splice(i, 1);
   model.value.splice(i + 1, 0, subjectChild);
   emit('update:modelValue', model.value);

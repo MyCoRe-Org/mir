@@ -2,7 +2,7 @@
   <div class="card" :class="cardClass">
     <div class="card-header">
       <ul class="nav nav-tabs card-header-tabs">
-        <li v-for="tab in tabs" class="nav-item">
+        <li v-for="tab in tabs" :key="tab.id" class="nav-item">
           <a
             class="nav-link"
             :class="tab === model.currentTab ? 'active' : ''"

@@ -91,7 +91,11 @@
                       v-model="model.custom.type"
                       class="form-control form-control-sm custom-type-select form-select"
                     >
-                      <option v-for="type in possibleTypeList" :value="type">
+                      <option
+                        v-for="type in possibleTypeList"
+                        :key="type"
+                        :value="type"
+                      >
                         {{
                           i18n['mir.editor.subject.custom.modal.type.' + type]
                         }}
@@ -186,6 +190,7 @@ import { createProviderInstance } from '../api/search/SearchProviderRegistry';
 import { SearchProvider, SearchResult } from '../api/search/SearchProvider';
 import {
   EditorSettings,
+  PossibleType,
   possibleTypes,
   retrieveSettings,
   retrieveSubject,
@@ -197,6 +202,7 @@ import TitleInfoEditor from './editor/title-info-editor.vue';
 import GeographicEditor from './editor/geographic-editor.vue';
 import CartographicsEditor from './editor/cartographic-editor.vue';
 import { provideTranslations } from '../api/I18N';
+import { toggleModal } from '../api/Modal';
 
 const customTypeSelectId = `mir-custom-type-select-${Math.random()
   .toString(36)
@@ -230,16 +236,7 @@ const model = reactive({
   } as SearchSettingsModel,
   custom: {
     possibleTypes: possibleTypes,
-    type: possibleTypes[0] as
-      | 'Topic'
-      | 'Geographic'
-      | 'Institution'
-      | 'Person'
-      | 'Family'
-      | 'Conference'
-      | 'TitleInfo'
-      | 'Cartographics'
-      | undefined,
+    type: possibleTypes[0] as PossibleType | undefined,
     editObject: {
       type: 'Topic',
       text: '',
@@ -355,8 +352,7 @@ onMounted(() => {
   }
 });
 const searchSubmitted = async (searchTerm: string) => {
-  const jq = (window as any).$;
-  jq(searchDialog.value).modal('show');
+  toggleModal(searchDialog.value, 'show');
   model.searching = true;
   model.searchTerm = searchTerm;
   await search();
@@ -491,7 +487,7 @@ const anySearchable = computed(() => {
   );
 });
 
-const possibleTypeList = computed(() => {
+const possibleTypeList = computed((): PossibleType[] => {
   if (model.settings?.admin === 'geographicPair') {
     if (
       model.subject?.children.length == undefined ||
@@ -531,7 +527,7 @@ const possibleTypeList = computed(() => {
     return possibleTypes.filter(t => {
       return (
         model.settings?.editor.includes('*') ||
-        model.settings?.editor.includes(t as any)
+        model.settings?.editor.includes(t)
       );
     });
   }
@@ -544,7 +540,7 @@ watch(
       model.custom.type == undefined ||
       !newValue.includes(model.custom.type)
     ) {
-      model.custom.type = (newValue[0] as any) || undefined;
+      model.custom.type = newValue[0] || undefined;
     }
   },
   { deep: true }
@@ -555,16 +551,14 @@ const openSearchSettings = () => {
 };
 
 const resultSelected = (result: SearchResult) => {
-  const jq = (window as any).$;
-  jq(searchDialog.value).modal('hide');
+  toggleModal(searchDialog.value, 'hide');
   model.subject?.children.push(JSON.parse(JSON.stringify(result.result)));
   model.searchTerm = '';
 };
 
 const addCustom = () => {
-  const jq = (window as any).$;
-  jq(searchDialog.value).modal('hide');
-  jq(customDialog.value).modal('show');
+  toggleModal(searchDialog.value, 'hide');
+  toggleModal(customDialog.value, 'show');
   switch (model.custom.editObject.type) {
     case 'Geographic':
     case 'Topic':
@@ -681,8 +675,7 @@ const addCustomObject = () => {
   model.subject?.children.push(
     JSON.parse(JSON.stringify(model.custom.editObject))
   );
-  const jq = (window as any).$;
-  jq(customDialog.value).modal('hide');
+  toggleModal(customDialog.value, 'hide');
   model.searchTerm = '';
 };
 </script>

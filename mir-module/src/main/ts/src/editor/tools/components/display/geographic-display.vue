@@ -26,7 +26,6 @@
 
 <script lang="ts" setup>
 import { Geographic } from '../../api/Subject';
-import AuthorityBadge from './authority-badge.vue';
 import { provideTranslations } from '../../api/I18N';
 import BoxPopover from './box-popover.vue';
 

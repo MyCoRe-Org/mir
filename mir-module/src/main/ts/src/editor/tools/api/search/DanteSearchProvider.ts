@@ -7,6 +7,21 @@ import {
 } from './SearchProvider';
 import { i18n } from '../I18N';
 
+type LanguageMap = Record<string, string | string[]>;
+
+interface JskosConcept {
+  uri: string;
+  prefLabel?: string | LanguageMap;
+  inScheme?: Array<{ notation?: string | string[] }>;
+  [key: string]: unknown;
+}
+
+interface JskosItem {
+  prefLabel?: Record<string, string>;
+  label?: string;
+  uri?: string;
+}
+
 export class DanteSearchProvider extends SearchProvider {
   private readonly configuredBaseUrl?: string;
   private baseUrlPromise?: Promise<string>;
@@ -20,7 +35,7 @@ export class DanteSearchProvider extends SearchProvider {
     keys?: string;
   }) {
     super();
-    this.configuredBaseUrl = config?.baseUrl || (window as any).danteSearchURL;
+    this.configuredBaseUrl = config?.baseUrl || window.danteSearchURL;
     if (!config?.vocabulary) {
       throw new Error('DanteSearchProvider requires a vocabulary.');
     }
@@ -67,7 +82,7 @@ export class DanteSearchProvider extends SearchProvider {
         throw new Error(`HTTP ${response.status} ${response.statusText}`);
       }
 
-      const json = await response.json();
+      const json: JskosConcept[] = await response.json();
       const limitedJson = json.slice(0, 30);
       const uriLabel: string =
         (await this.translate('mir.editor.subject.provider.uri')) ?? 'URI';
@@ -169,7 +184,7 @@ export class DanteSearchProvider extends SearchProvider {
     return fallback;
   }
 
-  private extractAuthority(concept: any): string | null {
+  private extractAuthority(concept: JskosConcept): string | null {
     const notation = concept?.inScheme?.[0]?.notation;
     const voc = Array.isArray(notation) ? notation[0] : notation;
     if (typeof voc !== 'string' || !this.vocabularies.has(voc)) {
@@ -178,13 +193,13 @@ export class DanteSearchProvider extends SearchProvider {
     return voc;
   }
 
-  private extractLabel(concept: any): string {
+  private extractLabel(concept: JskosConcept): string {
     const rawPrefLabel = concept.prefLabel;
     if (!rawPrefLabel) {
       return concept.uri;
     }
     if (typeof rawPrefLabel === 'object') {
-      const currentLang = (window as any).currentLang || 'en';
+      const currentLang = window.currentLang || 'en';
 
       const firstVal =
         rawPrefLabel[currentLang] ||
@@ -197,25 +212,29 @@ export class DanteSearchProvider extends SearchProvider {
     return rawPrefLabel;
   }
 
-  private formatPropertyValue(value: any): string {
+  private formatPropertyValue(value: unknown): string {
     if (Array.isArray(value)) {
-      return value
-        .map(v =>
-          typeof v === 'object' && v !== null
-            ? v.prefLabel?.de ||
-              v.prefLabel?.en ||
-              v.label ||
-              v.uri ||
-              Object.values(v)[0] ||
-              ''
-            : String(v)
-        )
+      return (value as unknown[])
+        .map(v => {
+          if (typeof v !== 'object' || v === null) {
+            return String(v);
+          }
+          const item = v as JskosItem;
+          return (
+            item.prefLabel?.de ||
+            item.prefLabel?.en ||
+            item.label ||
+            item.uri ||
+            Object.values(v)[0] ||
+            ''
+          );
+        })
         .filter(Boolean)
         .join(', ');
     }
 
     if (typeof value === 'object' && value !== null) {
-      const obj = value as Record<string, any>;
+      const obj = value as Record<string, unknown>;
       const firstVal = obj.de || obj.en || Object.values(obj)[0];
       if (Array.isArray(firstVal)) {
         return firstVal.filter(Boolean).join(', ');

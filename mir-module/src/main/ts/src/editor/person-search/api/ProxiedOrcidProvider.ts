@@ -84,8 +84,6 @@ export class ProxiedOrcidProvider implements SearchProvider {
   }
 
   get url() {
-    return (
-      (window as any)['webApplicationBaseURL'] + 'servlets/MIROrcidServlet'
-    );
+    return window.webApplicationBaseURL + 'servlets/MIROrcidServlet';
   }
 }

@@ -77,7 +77,7 @@ export class LocalSearchProvider implements SearchProvider {
 
   getUrl(searchTerm: string) {
     return (
-      (window as any)['webApplicationBaseURL'] +
+      window.webApplicationBaseURL +
       'servlets/solr/personindexp?XSL.Style=xml&wt=json&regex=' +
       escapeRegex(searchTerm) +
       '.*'

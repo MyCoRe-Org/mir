@@ -182,7 +182,7 @@ const i18n = provideTranslations([
   'mir.editor.subject.editor.language.choose',
 ]);
 
-const webApplicationBaseURL = (window as any)['webApplicationBaseURL'];
+const webApplicationBaseURL = window.webApplicationBaseURL;
 
 function allValid(titleInfo_: TitleInfo = titleInfo.value) {
   return (
@@ -192,12 +192,6 @@ function allValid(titleInfo_: TitleInfo = titleInfo.value) {
     titleInfo_.partName.filter(t => !valid(t)).length == 0
   );
 }
-
-const removeLink = () => {
-  titleInfo.value.authority = undefined;
-  titleInfo.value.authorityURI = undefined;
-  titleInfo.value.valueURI = undefined;
-};
 
 const validClass = (value: string) => {
   return valid(value) ? ' is-valid' : ' is-invalid';

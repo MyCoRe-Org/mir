@@ -182,7 +182,7 @@ const props = defineProps<{
   modelValue: Name;
 }>();
 
-const webApplicationBaseURL = (window as any)['webApplicationBaseURL'];
+const webApplicationBaseURL = window.webApplicationBaseURL;
 
 const name = useVModel(props, 'modelValue', emit);
 

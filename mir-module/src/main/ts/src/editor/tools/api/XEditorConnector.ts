@@ -33,6 +33,24 @@ export const retrieveSubject = (root: HTMLElement): Subject => {
   }
 };
 
+export const possibleTypes = [
+  'Topic',
+  'Geographic',
+  'Institution',
+  'Person',
+  'Family',
+  'Conference',
+  'TitleInfo',
+  'Cartographics',
+] as const;
+
+export type PossibleType = (typeof possibleTypes)[number];
+
+export type TypeFilter = PossibleType | '*' | '';
+
+const isPossibleType = (value: string): value is PossibleType =>
+  (possibleTypes as readonly string[]).includes(value);
+
 export interface ProviderConfig {
   id: string;
   type: string;
@@ -44,51 +62,18 @@ export interface EditorSettings {
   /**
    * List of types which facet should be enabled in the search.
    */
-  searchFilterDefault: (
-    | 'Topic'
-    | 'Geographic'
-    | 'Institution'
-    | 'Person'
-    | 'Family'
-    | 'Conference'
-    | 'TitleInfo'
-    | 'Cartographics'
-    | '*'
-    | ''
-  )[];
+  searchFilterDefault: TypeFilter[];
   /**
    * List of searchable types. If contains *, all elements are searchable.
    * If empty, no elements are searchable.
    */
-  searchable: (
-    | 'Topic'
-    | 'Geographic'
-    | 'Institution'
-    | 'Person'
-    | 'Family'
-    | 'Conference'
-    | 'TitleInfo'
-    | 'Cartographics'
-    | '*'
-    | ''
-  )[];
+  searchable: TypeFilter[];
 
   /**
    * List of editable types. If contains *, all elements are editable. If empty, no elements are
    * editable.
    */
-  editor: (
-    | 'Topic'
-    | 'Geographic'
-    | 'Institution'
-    | 'Person'
-    | 'Family'
-    | 'Conference'
-    | 'TitleInfo'
-    | 'Cartographics'
-    | '*'
-    | ''
-  )[];
+  editor: TypeFilter[];
 
   /**
    * If false the editor only allows editing of one subelement. If the subject contains more than one subelement, the
@@ -108,25 +93,17 @@ export interface EditorSettings {
   providers: ProviderConfig[];
 }
 
-export const possibleTypes = [
-  'Topic',
-  'Geographic',
-  'Institution',
-  'Person',
-  'Family',
-  'Conference',
-  'TitleInfo',
-  'Cartographics',
-];
-
 export const retrieveSettings = (root: HTMLElement): EditorSettings => {
   const input = root.parentElement;
   if (input instanceof Element) {
     const settings: EditorSettings = {
+      searchFilterDefault: [],
       searchable: [],
       editor: [],
+      admin: false,
+      required: false,
       providers: [],
-    } as any;
+    };
 
     let editor = input.getAttribute('data-editor');
     if (editor == null) {
@@ -172,9 +149,8 @@ export const retrieveSettings = (root: HTMLElement): EditorSettings => {
     if (requiredStr == 'true' || requiredStr == 'false') {
       settings.required = requiredStr == 'true';
     } else {
-      settings.required = requiredStr.split(',');
-      settings.required = settings.required.filter((value, index, array) => {
-        const includes = possibleTypes.includes(value);
+      settings.required = requiredStr.split(',').filter(value => {
+        const includes = isPossibleType(value);
         if (!includes) {
           console.warn(`Unknown type ${value} in required list`);
         }
@@ -183,13 +159,13 @@ export const retrieveSettings = (root: HTMLElement): EditorSettings => {
     }
 
     if (editor == '*') {
-      settings.editor = Array.of(...possibleTypes) as any;
+      settings.editor = [...possibleTypes];
     } else {
-      settings.editor = editor.split(',') as any;
-      settings.editor = settings.editor
+      settings.editor = editor
+        .split(',')
         .filter(value => value.trim().length > 0)
-        .filter((value, index, array) => {
-          const includes = possibleTypes.includes(value);
+        .filter((value): value is PossibleType => {
+          const includes = isPossibleType(value);
           if (!includes) {
             console.warn(`Unknown type ${value} in editor list`);
           }
@@ -198,33 +174,31 @@ export const retrieveSettings = (root: HTMLElement): EditorSettings => {
     }
 
     if (searchable == '*') {
-      settings.searchable = Array.of(...possibleTypes) as any;
+      settings.searchable = [...possibleTypes];
     } else {
-      settings.searchable = searchable.split(',') as any;
-      settings.searchable = settings.searchable.filter(
-        (value, index, array) => {
-          const includes = possibleTypes.includes(value);
+      settings.searchable = searchable
+        .split(',')
+        .filter((value): value is PossibleType => {
+          const includes = isPossibleType(value);
           if (!includes) {
             console.warn(`Unknown type ${value} in searchable list`);
           }
           return includes;
-        }
-      );
+        });
     }
 
     if (searchFilterDefaultStr == '*') {
-      settings.searchFilterDefault = Array.of(...possibleTypes) as any;
+      settings.searchFilterDefault = [...possibleTypes];
     } else {
-      settings.searchFilterDefault = searchFilterDefaultStr.split(',') as any;
-      settings.searchFilterDefault = settings.searchFilterDefault.filter(
-        (value, index, array) => {
-          const includes = possibleTypes.includes(value);
+      settings.searchFilterDefault = searchFilterDefaultStr
+        .split(',')
+        .filter((value): value is PossibleType => {
+          const includes = isPossibleType(value);
           if (!includes) {
             console.warn(`Unknown type ${value} in searchFilterDefault list`);
           }
           return includes;
-        }
-      );
+        });
     }
 
     if (input instanceof HTMLElement) {
@@ -253,9 +227,10 @@ export const retrieveSettings = (root: HTMLElement): EditorSettings => {
       }
 
       settings.providers = Object.entries(providersMap)
-        .filter(([_, props]) => props.enabled === 'true')
+        .filter(([, props]) => props.enabled === 'true')
         .map(([id, props]) => {
-          const { enabled, type, label, ...config } = props;
+          const { type, label, ...config } = props;
+          delete config.enabled;
 
           return {
             id,

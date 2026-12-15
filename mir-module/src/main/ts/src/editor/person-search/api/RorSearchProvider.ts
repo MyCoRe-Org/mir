@@ -67,7 +67,7 @@ export class RorSearchProvider implements SearchProvider {
       const item = json.items[itemIndex];
 
       let displayName = '';
-      for (let n of item.names) {
+      for (const n of item.names) {
         if (n.types.includes('ror_display')) {
           displayName = n.value;
           break;
@@ -104,10 +104,10 @@ export class RorSearchProvider implements SearchProvider {
         }
       }
 
-      let refs: string[] = [];
+      const refs: string[] = [];
       let wikipediaURL = null;
 
-      for (let l of item.links) {
+      for (const l of item.links) {
         if (l.type !== 'wikipedia') {
           refs.push(l.value);
         } else {

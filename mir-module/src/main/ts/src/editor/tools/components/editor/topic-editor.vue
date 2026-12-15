@@ -47,8 +47,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { i18n, provideTranslations } from '../../api/I18N';
-import { defineEmits, defineProps, reactive, watch } from 'vue';
+import { provideTranslations } from '../../api/I18N';
+import { defineEmits, defineProps, watch } from 'vue';
 import { Topic } from '../../api/Subject';
 import AuthorityBadge from '../display/authority-badge.vue';
 import { useVModel } from '@vueuse/core';
@@ -64,7 +64,7 @@ const props = defineProps<{
 
 const topic = useVModel(props, 'modelValue', emit);
 
-const webApplicationBaseURL = (window as any)['webApplicationBaseURL'];
+const webApplicationBaseURL = window.webApplicationBaseURL;
 
 watch(
   topic,

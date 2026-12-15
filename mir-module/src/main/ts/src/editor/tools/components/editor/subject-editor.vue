@@ -12,7 +12,7 @@
     </li>
     <li
       v-for="(subjectChild, i) in model.subject.children"
-      :key="(subjectChild as any).key"
+      :key="(subjectChild as KeyedSubjectElement).key"
       class="list-group-item subject-child"
     >
       <div class="row">
@@ -43,7 +43,7 @@
           </div>
         </div>
         <div class="col-xl-4 col-md-6 col-sm-12 pmud-row">
-          <repeater
+          <repeater-buttons
             :downEnabled="i < model.subject.children.length - 1"
             :downVisible="props.settings.admin && !notAdminAndMultipleChilds"
             :editEnabled="
@@ -69,7 +69,7 @@
             :upEnabled="i > 0 && !notAdminAndMultipleChilds"
             :upVisible="props.settings.admin"
             v-on:downClicked="moveChildDown(subjectChild, i)"
-            v-on:editClicked="editChild(subjectChild, i)"
+            v-on:editClicked="editChild(subjectChild)"
             v-on:minusClicked="removeChild(subjectChild, i)"
             v-on:upClicked="moveChildUp(subjectChild, i)"
           />
@@ -160,12 +160,13 @@ import {
   Geographic,
   Name,
   Subject,
-  SubjectChild,
+  SubjectElement,
   TitleInfo,
   Topic,
 } from '../../api/Subject';
 import TopicEditor from './topic-editor.vue';
-import repeater from './repeater.vue';
+import { toggleModal } from '../../api/Modal';
+import RepeaterButtons from './repeater-buttons.vue';
 import {
   computed,
   defineProps,
@@ -174,6 +175,7 @@ import {
   onMounted,
   reactive,
   ref,
+  VNode,
   watch,
 } from 'vue';
 import NameEditor from './name-editor.vue';
@@ -195,12 +197,14 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:modelValue']);
 
-const editDialog = ref(null as any);
+const editDialog = ref<HTMLElement | null>(null);
+
+type KeyedSubjectElement = SubjectElement & { key?: string };
 
 const model = reactive({
   subject: props.modelValue,
-  editingObject: null as SubjectChild<any> | null,
-  editingObjectCopy: null as SubjectChild<any> | null,
+  editingObject: null as SubjectElement | null,
+  editingObjectCopy: null as SubjectElement | null,
   valid: false,
 });
 
@@ -231,33 +235,32 @@ watch(
 );
 
 const slots = defineSlots<{
-  coords: () => any;
+  coords: () => VNode[];
 }>();
 
 const notAdminAndMultipleChilds = computed(() => {
   return props.settings.admin === false && model.subject.children.length > 1;
 });
 
-const removeChild = (subjectChild: SubjectChild<any>, i: number) => {
+const removeChild = (subjectChild: SubjectElement, i: number) => {
   console.log('Removing topic', subjectChild, i);
   model.subject.children.splice(i, 1);
 };
 
-const moveChildUp = (subjectChild: SubjectChild<any>, i: number) => {
+const moveChildUp = (subjectChild: SubjectElement, i: number) => {
   console.log('Moving topic up', subjectChild, i);
   model.subject.children.splice(i, 1);
   model.subject.children.splice(i - 1, 0, subjectChild);
 };
 
-const moveChildDown = (subjectChild: SubjectChild<any>, i: number) => {
+const moveChildDown = (subjectChild: SubjectElement, i: number) => {
   console.log('Moving topic down', subjectChild, i);
   model.subject.children.splice(i, 1);
   model.subject.children.splice(i + 1, 0, subjectChild);
 };
 
-const editChild = (subjectChild: SubjectChild<any>, i: number) => {
-  const jq = (window as any).$;
-  jq(editDialog.value).modal('show');
+const editChild = (subjectChild: SubjectElement) => {
+  toggleModal(editDialog.value, 'show');
   model.editingObject = subjectChild;
   model.editingObjectCopy = JSON.parse(JSON.stringify(subjectChild));
 };
@@ -266,25 +269,22 @@ const addKeys = (subject: Subject) => {
   subject.children
     .filter(val => !('key' in val))
     .forEach(val => {
-      (val as any)['key'] = Math.random().toString(36).substring(2, 15);
+      (val as KeyedSubjectElement).key = Math.random()
+        .toString(36)
+        .substring(2, 15);
     });
-};
-
-const removeKeys = (subject: Subject) => {
-  subject.children.forEach(val => {
-    delete (val as any)['key'];
-  });
 };
 
 onMounted(() => {
   // the ref to modal is not yet available at this point, so we wait a bit
-  const jq = (window as any).$;
   nextTick(() => {
     setTimeout(() => {
-      jq(editDialog.value).modal({ show: false });
-      jq(editDialog.value).on('hidden.bs.modal', function () {
-        abortEdit();
-      });
+      if (editDialog.value) {
+        $(editDialog.value).modal({});
+        $(editDialog.value).on('hidden.bs.modal', function () {
+          abortEdit();
+        });
+      }
     }, 1000);
   });
 });
@@ -297,8 +297,7 @@ const applyEdit = () => {
     model.editingObjectCopy = null;
     model.valid = true;
 
-    const jq = (window as any).$;
-    jq(editDialog.value).modal('hide');
+    toggleModal(editDialog.value, 'hide');
   }
 };
 
@@ -307,8 +306,7 @@ const abortEdit = () => {
   model.editingObjectCopy = null;
   model.valid = true;
 
-  const jq = (window as any).$;
-  jq(editDialog.value).modal('hide');
+  toggleModal(editDialog.value, 'hide');
 };
 
 const markInvalid = () => {

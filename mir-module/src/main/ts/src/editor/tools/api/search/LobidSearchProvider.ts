@@ -14,6 +14,25 @@ import {
 } from './SearchProvider';
 import { i18n } from '../I18N';
 
+interface LobidGndMember {
+  id: string;
+  type: string[];
+  preferredName: string;
+  gndIdentifier?: string;
+  dateOfEstablishment?: string[];
+  dateOfBirth?: string[];
+  dateOfDeath?: string[];
+  sameAs?: Array<{ id?: string }>;
+  professionOrOccupation?: Array<{ id?: string; label?: string }>;
+  variantName?: string[];
+  homepage?: Array<{ id: string; label: string }>;
+  biographicalOrHistoricalInformation?: string[];
+}
+
+interface LobidGndResponse {
+  member: LobidGndMember[];
+}
+
 const VIAF_ID_PREFIX_1 = 'http://viaf.org/viaf/';
 const VIAF_ID_PREFIX_2 = 'https://viaf.org/viaf/';
 
@@ -22,12 +41,11 @@ export class LobidSearchProvider extends SearchProvider {
 
   constructor(config?: { baseUrl?: string }) {
     super();
-    this.configuredBaseUrl =
-      config?.baseUrl || (window as any).lobidGNDSearchURL;
+    this.configuredBaseUrl = config?.baseUrl || window.lobidGNDSearchURL;
   }
 
   protected settingsToQuery(settings: SearchSettings): string {
-    let query = [];
+    const query = [];
 
     if (settings.searchPersons) {
       query.push('type:Person');
@@ -85,7 +103,7 @@ export class LobidSearchProvider extends SearchProvider {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} ${response.statusText}`);
       }
-      const json = await response.json();
+      const json: LobidGndResponse = await response.json();
       for (const member of json.member) {
         const memberResult = await this.handleMember(member);
         if (memberResult != null) {
@@ -100,7 +118,9 @@ export class LobidSearchProvider extends SearchProvider {
     return result;
   }
 
-  protected async handleMember(member: any): Promise<SearchResult | null> {
+  protected async handleMember(
+    member: LobidGndMember
+  ): Promise<SearchResult | null> {
     if (member.type.indexOf('CorporateBody') > -1) {
       return await this.handleCorporateBody(member);
     }
@@ -133,7 +153,7 @@ export class LobidSearchProvider extends SearchProvider {
   }
 
   protected async handleCorporateBody(
-    member: any
+    member: LobidGndMember
   ): Promise<SearchResult | null> {
     const result: Name = {
       type: 'Name',
@@ -153,21 +173,21 @@ export class LobidSearchProvider extends SearchProvider {
       info: [] as Array<SearchResultInfo>,
     };
 
-    if ('gndIdentifier' in member) {
+    if (member.gndIdentifier !== undefined) {
       searchResult.result.nameIdentifier.push({
         type: 'gnd',
         text: member.gndIdentifier,
       });
     }
 
-    if ('dateOfEstablishment' in member) {
+    if (member.dateOfEstablishment !== undefined) {
       searchResult.info.push({
         id: this.generateID(),
         type: 'string',
         label: await i18n(
           'mir.editor.subject.provider.corporateBody.dateOfEstablishment'
         ),
-        value: member.dateOfEstablishment,
+        value: member.dateOfEstablishment.join(', '),
       });
     }
 
@@ -176,7 +196,9 @@ export class LobidSearchProvider extends SearchProvider {
     return searchResult;
   }
 
-  protected async handlePerson(member: any): Promise<SearchResult | null> {
+  protected async handlePerson(
+    member: LobidGndMember
+  ): Promise<SearchResult | null> {
     const result: Name = {
       type: 'Name',
       nameType: 'personal',
@@ -195,14 +217,14 @@ export class LobidSearchProvider extends SearchProvider {
       info: [] as Array<SearchResultInfo>,
     };
 
-    if ('gndIdentifier' in member) {
+    if (member.gndIdentifier !== undefined) {
       searchResult.result.nameIdentifier.push({
         type: 'gnd',
         text: member.gndIdentifier,
       });
     }
 
-    if ('dateOfBirth' in member) {
+    if (member.dateOfBirth !== undefined) {
       searchResult.info.push({
         id: this.generateID(),
         type: 'string',
@@ -211,7 +233,7 @@ export class LobidSearchProvider extends SearchProvider {
       });
     }
 
-    if ('dateOfDeath' in member) {
+    if (member.dateOfDeath !== undefined) {
       searchResult.info.push({
         id: this.generateID(),
         type: 'string',
@@ -220,9 +242,8 @@ export class LobidSearchProvider extends SearchProvider {
       });
     }
 
-    for (const sameAsIndex in member.sameAs) {
-      const sameAs = member.sameAs[sameAsIndex];
-      if ('id' in sameAs) {
+    for (const sameAs of member.sameAs ?? []) {
+      if (sameAs.id !== undefined) {
         if (sameAs.id.indexOf(VIAF_ID_PREFIX_1) == 0) {
           const id = {
             type: 'viaf',
@@ -241,9 +262,8 @@ export class LobidSearchProvider extends SearchProvider {
     await this.addVariantName(member, searchResult.info);
 
     const professionCollector: string[] = [];
-    for (const professionIndex in member.professionOrOccupation) {
-      const profession = member.professionOrOccupation[professionIndex];
-      if ('label' in profession) {
+    for (const profession of member.professionOrOccupation ?? []) {
+      if (profession.label !== undefined) {
         professionCollector.push(profession.label);
       }
     }
@@ -261,25 +281,26 @@ export class LobidSearchProvider extends SearchProvider {
     return searchResult;
   }
 
-  protected async addVariantName(member: any, info: Array<SearchResultInfo>) {
-    if ('variantName' in member) {
+  protected async addVariantName(
+    member: LobidGndMember,
+    info: Array<SearchResultInfo>
+  ) {
+    if (member.variantName !== undefined) {
       info.push({
         id: this.generateID(),
         type: 'string',
         label: await i18n('mir.editor.subject.provider.variantName'),
-        value: (member.variantName as string[]).join(', '),
+        value: member.variantName.join(', '),
       });
     }
   }
 
   protected async addWebsiteIfPresent(
-    member: any,
+    member: LobidGndMember,
     info: Array<SearchResultInfo>
   ) {
-    if ('homepage' in member) {
-      const urls = (member.homepage as { id: string; label: string }[]).map(
-        hp => hp.id
-      );
+    if (member.homepage !== undefined) {
+      const urls = member.homepage.map(hp => hp.id);
       for (let i = 0; i < urls.length; i++) {
         const url: string = urls[i];
         info.push({
@@ -292,7 +313,10 @@ export class LobidSearchProvider extends SearchProvider {
     }
   }
 
-  protected async addGNDLink(member: any, info: Array<SearchResultInfo>) {
+  protected async addGNDLink(
+    member: LobidGndMember,
+    info: Array<SearchResultInfo>
+  ) {
     if ('id' in member) {
       info.push({
         id: this.generateID(),
@@ -303,7 +327,7 @@ export class LobidSearchProvider extends SearchProvider {
     }
   }
 
-  protected async handleConference(member: any) {
+  protected async handleConference(member: LobidGndMember) {
     const conference = await this.handleCorporateBody(member);
     if (conference == null) {
       return null;
@@ -313,7 +337,7 @@ export class LobidSearchProvider extends SearchProvider {
     return conference;
   }
 
-  protected async handlePlace(member: any) {
+  protected async handlePlace(member: LobidGndMember) {
     const result: Geographic = {
       type: 'Geographic',
       text: member.preferredName,
@@ -331,7 +355,7 @@ export class LobidSearchProvider extends SearchProvider {
     await this.addVariantName(member, searchResult.info);
 
     if (
-      'biographicalOrHistoricalInformation' in member &&
+      member.biographicalOrHistoricalInformation !== undefined &&
       member.biographicalOrHistoricalInformation.length > 0
     ) {
       for (const bio of member.biographicalOrHistoricalInformation) {
@@ -351,7 +375,7 @@ export class LobidSearchProvider extends SearchProvider {
     return searchResult;
   }
 
-  protected async handleTopic(member: any) {
+  protected async handleTopic(member: LobidGndMember) {
     const result: Topic = {
       type: 'Topic',
       text: member.preferredName,
@@ -366,7 +390,7 @@ export class LobidSearchProvider extends SearchProvider {
     };
   }
 
-  protected async handleFamily(member: any) {
+  protected async handleFamily(member: LobidGndMember) {
     const handlePerson = await this.handlePerson(member);
     if (handlePerson == null) {
       return null;
@@ -377,7 +401,7 @@ export class LobidSearchProvider extends SearchProvider {
     return handlePerson;
   }
 
-  protected async handleTitle(member: any) {
+  protected async handleTitle(member: LobidGndMember) {
     const result: TitleInfo = {
       type: 'TitleInfo',
       title: [member.preferredName],

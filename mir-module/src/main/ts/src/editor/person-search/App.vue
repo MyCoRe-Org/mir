@@ -244,6 +244,16 @@ ViafSearchProvider.init();
 ProxiedOrcidProvider.init();
 RorSearchProvider.init();
 
+interface ClassificationLabel {
+  lang: string;
+  text: string;
+}
+
+interface ClassificationCategory {
+  ID: string;
+  labels: ClassificationLabel[];
+}
+
 interface IdentifierType {
   value: string;
   label: string;
@@ -299,7 +309,7 @@ const isAllowedIdentifierType = (type: string) => {
 
 watch(
   () => model.currentIdentifier,
-  val => {
+  () => {
     if (!isDevMode() && model.nameLocator !== undefined) {
       storeIdentifiers(model.nameLocator, model.currentIdentifier);
     }
@@ -309,7 +319,7 @@ watch(
 
 watch(
   () => model.search,
-  val => {
+  () => {
     if (!isDevMode() && model.nameLocator !== undefined) {
       storeName(model.nameLocator, model.search);
     }
@@ -319,7 +329,7 @@ watch(
 
 watch(
   () => model.isPerson,
-  val => {
+  () => {
     if (!isDevMode() && model.nameLocator !== undefined) {
       storeIsPerson(model.nameLocator, model.isPerson);
     }
@@ -360,7 +370,7 @@ const input = ref();
 
 const loadIdentifierTypeClass = async () => {
   if (props.defineOwnIdentifier) {
-    const baseURL = (window as any)['webApplicationBaseURL'];
+    const baseURL = window.webApplicationBaseURL;
 
     const classificationRESP = await fetch(
       `${baseURL}api/v2/classifications/nameIdentifier`,
@@ -370,7 +380,8 @@ const loadIdentifierTypeClass = async () => {
         },
       }
     );
-    const classificationJSON = await classificationRESP.json();
+    const classificationJSON: { categories: ClassificationCategory[] } =
+      await classificationRESP.json();
 
     for (const categ of classificationJSON.categories) {
       model.possibleIdentifierTypes.push(convertCategory(categ));
@@ -380,7 +391,7 @@ const loadIdentifierTypeClass = async () => {
 const hasType = (type: string) => {
   const norm = normalizeType(type);
   return model.currentIdentifier.some(
-    (id: any) => id.type?.toLowerCase() === norm.toLowerCase()
+    id => id.type?.toLowerCase() === norm.toLowerCase()
   );
 };
 const loadLanguage = async () => {
@@ -418,15 +429,15 @@ const normalizeType = (raw: string): string => {
   );
   return canonical?.value ?? raw;
 };
-const convertCategory = (categ: any) => {
+const convertCategory = (categ: ClassificationCategory) => {
   return {
-    value: categ.ID as string,
+    value: categ.ID,
     label: findLabel(categ),
   };
 };
 
-const findLabel = (categ: any) => {
-  const currentLanguage = (window as any).currentLang;
+const findLabel = (categ: ClassificationCategory) => {
+  const currentLanguage = window.currentLang;
   for (let labelIndex in categ.labels) {
     const label = categ.labels[labelIndex];
     if (label.lang == currentLanguage) {
@@ -445,7 +456,7 @@ const addOwnIdentifier = () => {
     const value = model.currentOwnIdentifierValue;
 
     const exists = model.currentIdentifier.some(
-      (id: any) => id.type?.toLowerCase() === type.toLowerCase()
+      id => id.type?.toLowerCase() === type.toLowerCase()
     );
     if (!exists) {
       const identifier: Identifier = { type, value };
@@ -496,7 +507,7 @@ const startSearch = async () => {
           model.currentProvider = provider.name;
         }
       }
-    } catch (err) {
+    } catch {
       if (model.currentSearch == currentSearchID) {
         currentSearch.searching = false;
       }
@@ -537,7 +548,7 @@ const addIdentifier = async (identifier: Identifier, event?: MouseEvent) => {
   }
   if (
     !model.currentIdentifier.some(
-      (id: any) => id.type?.toLowerCase() === normType.toLowerCase()
+      id => id.type?.toLowerCase() === normType.toLowerCase()
     )
   ) {
     model.currentIdentifier.push({ ...identifier, type: normType });

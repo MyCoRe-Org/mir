@@ -62,8 +62,10 @@ export function findNameLocator(anyElement: Element): NameLocator | undefined {
 
 export function retrieveDisplayName(nameLocator: NameLocator): string {
   const { relatedItemIndex, nameIndex } = nameLocator;
-  let riPart = relatedItemIndex ? `mods:relatedItem[${relatedItemIndex}]/` : '';
-  let modsPart = nameLocator.modsIndex
+  const riPart = relatedItemIndex
+    ? `mods:relatedItem[${relatedItemIndex}]/`
+    : '';
+  const modsPart = nameLocator.modsIndex
     ? `mods:mods[${nameLocator.modsIndex}]/`
     : '';
   const input = document.querySelector(
@@ -74,8 +76,10 @@ export function retrieveDisplayName(nameLocator: NameLocator): string {
 
 export function retrieveIsPerson(nameLocator: NameLocator): boolean {
   const { relatedItemIndex, nameIndex } = nameLocator;
-  let riPart = relatedItemIndex ? `mods:relatedItem[${relatedItemIndex}]/` : '';
-  let modsPart = nameLocator.modsIndex
+  const riPart = relatedItemIndex
+    ? `mods:relatedItem[${relatedItemIndex}]/`
+    : '';
+  const modsPart = nameLocator.modsIndex
     ? `mods:mods[${nameLocator.modsIndex}]/`
     : '';
   const input = document.querySelector(
@@ -94,8 +98,10 @@ export function retrieveIsPerson(nameLocator: NameLocator): boolean {
 
 export function storeName(nameLocator: NameLocator, name: string) {
   const { relatedItemIndex, nameIndex } = nameLocator;
-  let riPart = relatedItemIndex ? `mods:relatedItem[${relatedItemIndex}]/` : '';
-  let modsPart = nameLocator.modsIndex
+  const riPart = relatedItemIndex
+    ? `mods:relatedItem[${relatedItemIndex}]/`
+    : '';
+  const modsPart = nameLocator.modsIndex
     ? `mods:mods[${nameLocator.modsIndex}]/`
     : '';
   const input = document.querySelector(
@@ -106,8 +112,10 @@ export function storeName(nameLocator: NameLocator, name: string) {
 
 export function storeIsPerson(nameLocator: NameLocator, isPerson: boolean) {
   const { relatedItemIndex, nameIndex } = nameLocator;
-  let riPart = relatedItemIndex ? `mods:relatedItem[${relatedItemIndex}]/` : '';
-  let modsPart = nameLocator.modsIndex
+  const riPart = relatedItemIndex
+    ? `mods:relatedItem[${relatedItemIndex}]/`
+    : '';
+  const modsPart = nameLocator.modsIndex
     ? `mods:mods[${nameLocator.modsIndex}]/`
     : '';
   const input = document.querySelector(
@@ -155,8 +163,10 @@ export function retrieveIdentifiers(nameLocator: NameLocator): Identifier[] {
 
 export function retrieveElementMaps(nameLocator: NameLocator) {
   const { relatedItemIndex, nameIndex } = nameLocator;
-  let riPart = relatedItemIndex ? `mods:relatedItem[${relatedItemIndex}]/` : '';
-  let modsPart = nameLocator.modsIndex
+  const riPart = relatedItemIndex
+    ? `mods:relatedItem[${relatedItemIndex}]/`
+    : '';
+  const modsPart = nameLocator.modsIndex
     ? `mods:mods[${nameLocator.modsIndex}]/`
     : '';
   const elements = document.querySelectorAll(

@@ -104,7 +104,7 @@
 
               <div v-if="result.info.length > 0">
                 <ul>
-                  <li v-for="info in result.info">
+                  <li v-for="(info, i) in result.info" :key="i">
                     {{ info.label }}:
                     <span v-if="info.type == 'string'">{{ info.value }}</span>
                     <a v-else :href="info.value" rel="noopener">{{
@@ -131,18 +131,7 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  Cartographics,
-  Genre,
-  Geographic,
-  GeographicCode,
-  HierarchicalGeographic,
-  Name,
-  Occupation,
-  Temporal,
-  TitleInfo,
-  Topic,
-} from '../../api/Subject';
+import { Geographic, Name, TitleInfo, Topic } from '../../api/Subject';
 import { watch, reactive, computed } from 'vue';
 import { SearchResult } from '../../api/search/SearchProvider';
 import NameDisplay from '../display/name-display.vue';
@@ -153,7 +142,6 @@ import { provideTranslations } from '../../api/I18N';
 import SearchSettings from './search-settings.vue';
 import { SearchSettings as SearchSettingsModel } from '../../api/search/SearchSettings';
 import { EditorSettings } from '../../api/XEditorConnector';
-import { useVModel } from '@vueuse/core';
 
 export interface SearchResultListProps {
   searchResultGroup: SearchResultGroup[];
@@ -216,10 +204,6 @@ const i18n = provideTranslations([
 
 const addCustom = () => {
   emit('addCustom');
-};
-
-const openSearchSettings = () => {
-  emit('openSearchSettings');
 };
 
 watch(

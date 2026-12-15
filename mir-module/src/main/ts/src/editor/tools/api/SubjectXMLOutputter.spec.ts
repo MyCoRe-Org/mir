@@ -12,6 +12,7 @@ import {
 import {
   outputGenre,
   outputGeographic,
+  outputHierarchicalGeographic,
   outputName,
   outputTemporal,
   outputTitleInfo,
@@ -369,11 +370,11 @@ describe('SubjectXMLOutputter', () => {
       }
 
       if (modsNameRoles[modsNameExampleIndex].length > 0) {
-        let roleElement = result.getElementsByTagNameNS(
+        const roleElement = result.getElementsByTagNameNS(
           MODS_NAMESPACE,
           'role'
         )[0];
-        let roleTermElement = roleElement.getElementsByTagNameNS(
+        const roleTermElement = roleElement.getElementsByTagNameNS(
           MODS_NAMESPACE,
           'roleTerm'
         )[0];
@@ -529,6 +530,25 @@ describe('SubjectXMLOutputter', () => {
       },
     ];
 
-    // TODO: Add tests for outputHierarchicalGeographic
+    modsHierarchicalGeographicExamples.forEach(example => {
+      const result = outputHierarchicalGeographic(example);
+      expect(result.namespaceURI).toBe(MODS_NAMESPACE);
+      expect(result.localName).toBe('hierarchicalGeographic');
+      expect(result.children.length).toBe(example.children.length);
+      example.children.forEach((child, index) => {
+        expect(result.children[index].localName).toBe(child.type);
+        expect(result.children[index].textContent).toBe(child.text);
+      });
+    });
+
+    const area = outputHierarchicalGeographic(
+      modsHierarchicalGeographicExamples[2]
+    ).children[4];
+    expect(area.getAttribute('areaType')).toBe('national park');
+
+    const citySection = outputHierarchicalGeographic(
+      modsHierarchicalGeographicExamples[3]
+    ).children[3];
+    expect(citySection.getAttribute('citySectionType')).toBe('neighborhood');
   });
 });

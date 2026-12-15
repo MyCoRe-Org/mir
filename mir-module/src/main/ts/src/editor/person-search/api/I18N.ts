@@ -1,7 +1,7 @@
 const store: Record<string, string | Promise<string>> = {};
 
 export async function i18n(key: string): Promise<string> {
-  const { webApplicationBaseURL, currentLang } = window as any;
+  const { webApplicationBaseURL, currentLang } = window;
   if (key in store) {
     const storeContent = store[key];
     if (typeof storeContent === 'string') {

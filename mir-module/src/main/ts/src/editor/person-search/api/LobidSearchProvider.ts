@@ -49,7 +49,7 @@ export class LobidSearchProvider implements SearchProvider {
   async searchPerson(searchTerm: string): Promise<NameSearchResult[]> {
     // the configured URL may already contain query parameters (e.g. a proxy), so append instead of concatenating
     const url = new URL(
-      (window as any).lobidGNDSearchURL || DEFAULT_LOBID_GND_SEARCH_URL
+      window.lobidGNDSearchURL || DEFAULT_LOBID_GND_SEARCH_URL
     );
     url.searchParams.append(
       'filter',

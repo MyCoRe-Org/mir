@@ -1,28 +1,25 @@
-import { UnwrapNestedRefs } from 'vue';
 import { reactive } from 'vue';
 
 const store: Record<string, string | Promise<string>> = {};
 
 export function provideTranslations<K extends string = string>(
   translations: K[]
-): UnwrapNestedRefs<Record<K, string>> {
-  const prep = {};
+): Record<K, string> {
+  const prep = {} as Record<K, string>;
   translations.forEach(key => {
-    (prep as any)[key] = '';
+    prep[key] = '';
   });
-  const translationsResult = reactive(prep) as UnwrapNestedRefs<
-    Record<K, string>
-  >;
+  const translationsResult = reactive(prep) as Record<K, string>;
 
   translations.forEach(key => {
-    i18n(key).then(r => ((translationsResult as any)[key] = r));
+    i18n(key).then(r => (translationsResult[key] = r));
   });
 
   return translationsResult;
 }
 
 export async function i18n(key: string): Promise<string> {
-  const { webApplicationBaseURL, currentLang } = window as any;
+  const { webApplicationBaseURL, currentLang } = window;
   if (key in store) {
     const storeContent = store[key];
     if (typeof storeContent === 'string') {

@@ -38,8 +38,8 @@
         {{ shrinkedCoords }}
       </template>
       <template v-else-if="props.cartographics.coordinates">
-        <ol v-for="coords in convertedCoords" class="object">
-          <li v-for="coord in coords" class="point">
+        <ol v-for="(coords, i) in convertedCoords" :key="i" class="object">
+          <li v-for="(coord, j) in coords" :key="j" class="point">
             {{ coord.join(',') }}
           </li>
         </ol>
@@ -97,22 +97,12 @@ import { boundingExtent, isEmpty } from 'ol/extent';
 
 import * as ol from 'vue3-openlayers';
 import { provideTranslations } from '../../api/I18N';
-const {
-  Map,
-  MapControls,
-  Layers,
-  Sources,
-  Styles,
-  Geometries,
-  Interactions,
-  Animations,
-} = ol;
+const { Map, Layers, Sources, Styles, Geometries } = ol;
 const { OlMap, OlView, OlFeature } = Map;
 const { OlStyle, OlStyleStroke, OlStyleCircle, OlStyleFill } = Styles;
 const { OlGeomMultiPolygon, OlGeomMultiPoint } = Geometries;
 const { OlTileLayer, OlVectorLayer } = Layers;
 const { OlSourceOSM, OlSourceVector } = Sources;
-const {} = MapControls;
 
 const model = reactive({
   zoom: 7,
@@ -120,18 +110,18 @@ const model = reactive({
   showMap: false,
 });
 
-const view = ref<any>(null);
+const view = ref<View | null>(null);
 
 watch(
   () => model.showMap,
-  zoom => {
+  () => {
     nextTick(() => {
       if (convertedTransformedCoords.value !== undefined && view.value) {
         const coord = convertedTransformedCoords.value;
         const flatCoord = coord.flat(1);
         const extent = boundingExtent(flatCoord);
         if (!isEmpty(extent)) {
-          (view.value as View).fit(extent, { maxZoom: 12 });
+          view.value.fit(extent, { maxZoom: 12 });
         }
       }
     });

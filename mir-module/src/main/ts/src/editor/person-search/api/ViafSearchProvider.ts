@@ -26,6 +26,16 @@ import {
 import { uuid } from './Utils';
 import { i18n } from './I18N';
 
+interface ViafSuggestion {
+  displayForm: string;
+  nametype: string;
+  [identifier: string]: string;
+}
+
+interface ViafSuggestResponse {
+  result: ViafSuggestion[] | null;
+}
+
 export class ViafSearchProvider implements SearchProvider {
   name = 'Viaf';
 
@@ -44,14 +54,13 @@ export class ViafSearchProvider implements SearchProvider {
     return this.processData(data);
   }
 
-  async processData(data: any): Promise<NameSearchResult[]> {
+  async processData(data: ViafSuggestResponse): Promise<NameSearchResult[]> {
     const result: NameSearchResult[] = [];
     const otherData = await i18n('mir.namePart.other');
 
-    for (const suggestIndex in data.result) {
-      const suggest = data.result[suggestIndex];
+    for (const suggest of data.result ?? []) {
       if (suggest.nametype == 'personal') {
-        const displayFormUnparsed = suggest.displayForm as string;
+        const displayFormUnparsed = suggest.displayForm;
 
         const person: NameSearchResult = {
           id: uuid(),
@@ -80,7 +89,7 @@ export class ViafSearchProvider implements SearchProvider {
   }
 
   private addIdentifierType(
-    suggest: any,
+    suggest: ViafSuggestion,
     person: NameSearchResult,
     idType: string,
     type: string

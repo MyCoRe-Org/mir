@@ -8,7 +8,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { nextTick, onMounted, onUnmounted, ref, VNode } from 'vue';
 
 const popoverTrigger = ref<HTMLElement | null>(null);
 const popoverContent = ref<HTMLElement | null>(null);
@@ -17,22 +17,23 @@ const props = defineProps<{
   title: string;
 }>();
 
-const slots = defineSlots<{
-  default: void;
+defineSlots<{
+  default: () => VNode[];
 }>();
 
-let content$: any = null;
-let trigger$: any = null;
+let trigger$: JQuery | null = null;
 
 onMounted(() => {
   nextTick(() => {
     setTimeout(() => {
-      const jq = (window as any)['$'];
-      content$ = jq(popoverContent.value);
+      if (!popoverContent.value || !popoverTrigger.value) {
+        return;
+      }
+      const content$ = $(popoverContent.value);
       content$.detach();
       content$.removeClass('d-none');
 
-      trigger$ = jq(popoverTrigger.value);
+      trigger$ = $(popoverTrigger.value);
 
       // this is a hack to get add a close button to the popover, which is not supported by bootstrap
       trigger$.popover({
@@ -40,7 +41,7 @@ onMounted(() => {
         content: content$,
         placement: 'right',
         title: function () {
-          const el = jq(
+          const el = $(
             '<div><div>' +
               props.title +
               "</div><div class='popoverclose btn btn-xs'><i class='fas fa-times'></i></div></div>"

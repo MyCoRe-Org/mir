@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, watch, computed, reactive } from 'vue';
+import { defineProps, defineEmits, watch } from 'vue';
 import { Geographic } from '../../api/Subject';
 import AuthorityBadge from '../display/authority-badge.vue';
 import { useVModel } from '@vueuse/core';
@@ -61,7 +61,7 @@ const props = defineProps<{
   modelValue: Geographic;
 }>();
 
-const webApplicationBaseURL = (window as any)['webApplicationBaseURL'];
+const webApplicationBaseURL = window.webApplicationBaseURL;
 
 const geographic = useVModel(props, 'modelValue', emit);
 
