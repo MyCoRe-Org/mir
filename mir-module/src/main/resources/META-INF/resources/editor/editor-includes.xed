@@ -2471,6 +2471,7 @@
     <script src="{$WebApplicationBaseURL}assets/select2/js/i18n/{$MCR.Metadata.DefaultLang}.js"/>
     <link href="{$WebApplicationBaseURL}js/mir/editor-person-search.css" rel="stylesheet"/>
     <link href="{$WebApplicationBaseURL}js/mir/editor-tools.css" rel="stylesheet"/>
+    <script src="{$WebApplicationBaseURL}assets/vue/vue.runtime.global.prod.js"/>
     <script type="module" src="{$WebApplicationBaseURL}js/mir/editor-person-search.js"/>
     <script type="module" src="{$WebApplicationBaseURL}js/mir/editor-tools.js"/>
   </xed:template>
