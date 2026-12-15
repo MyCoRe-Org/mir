@@ -10,5 +10,5 @@
     "outDir": "../dist",
     "types": ["bootstrap", "jquery", "vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"]
+  "include": ["ts/**/*.ts", "vue/**/*.ts", "vue/**/*.vue"]
 }

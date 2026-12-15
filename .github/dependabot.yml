@@ -23,7 +23,7 @@ updates:
     directories:
       - "/mir-layout"
       - "/mir-module"
-      - "/mir-module/src/main/ts"
+      - "/mir-module/src/main/frontend"
       - "/mir-wizard"
     schedule:
       interval: "monthly"

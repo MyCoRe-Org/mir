@@ -391,7 +391,7 @@ public class MIRModsEditorController extends MIREditorController {
      * Types <code>name</code> into the name search app addressed by <code>inputPath</code>, runs the search and
      * applies the first hit of the Lobid provider.
      * <p>
-     * Every step waits for the state the name search app (<code>mir-module/src/main/ts/src/editor/person-search</code>)
+     * Every step waits for the state the name search app (<code>mir-module/src/main/frontend/vue/person-search</code>)
      * reaches when it is done:
      * <ul>
      *   <li>the provider tab carries the CSS class <code>disabled</code> while the provider is still searching and
