@@ -33,7 +33,6 @@
     },
     "dependencies": {
         "tinymce": "^8.9.3",
-        "tinymce-i18n": "^24.12.9",
-        "vue": "3.5.40"
+        "tinymce-i18n": "^24.12.9"
     }
 }

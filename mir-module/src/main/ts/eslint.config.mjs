@@ -1,11 +1,16 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default tseslint.config(
+  {
+    ignores: ['src/editor/person-search/**', 'src/editor/tools/**'],
+  },
   eslint.configs.recommended,
   tseslint.configs.recommended,
+  pluginVue.configs['flat/recommended'],
   eslintPluginPrettierRecommended,
   {
     languageOptions: {
@@ -18,6 +23,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.vue'],
   }
 );
