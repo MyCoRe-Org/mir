@@ -4,6 +4,7 @@
   xmlns:mcrclassification="http://www.mycore.de/xslt/classification"
   xmlns:mcrderivate="http://www.mycore.de/xslt/derivate"
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
+  xmlns:mirstrutils="http://www.mycore.de/xslt/mirstrutils"
   xmlns:mods="http://www.loc.gov/mods/v3"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
@@ -34,7 +35,13 @@
                       <xsl:value-of select="mcri18n:translate-with-params('component.mods.metaData.dictionary.accessCondition.embargo.available',$embargoDate)" />
                     </xsl:when>
                     <xsl:when test="mycoreobject/metadata/def.modsContainer/modsContainer/mods:mods/mods:accessCondition[@type='restriction on access'][substring-after(@xlink:href,'#')='intern']">
-                      <xsl:value-of disable-output-escaping="yes" select="mcri18n:translate-with-params('mir.derivate.no_access.intern',$loginURL)" />
+                      <xsl:variable name="message" select="mcri18n:translate-with-params('mir.derivate.no_access.intern', mirstrutils:escape-xml($loginURL))" />
+                      <xsl:try>
+                        <xsl:copy-of select="parse-xml-fragment($message)/node()" />
+                        <xsl:catch>
+                          <xsl:value-of select="$message" />
+                        </xsl:catch>
+                      </xsl:try>
                     </xsl:when>
                     <xsl:when test="mycoreobject/metadata/def.modsContainer/modsContainer/mods:mods/mods:accessCondition[@type='restriction on access'][substring-after(@xlink:href,'#')='ipAddressRange']">
                       <xsl:value-of select="mcri18n:translate('mir.derivate.no_access.ipAddressRange')" />
