@@ -527,7 +527,7 @@
     // default button loading text
     searchButton : "Search",
     searchButtonLoading : "Loading...",
-    searchResultEmpty : "<center><b>Nothing found</b></center>"
+    searchResultEmpty : "Nothing found"
   };
 
   SearchEntity.prototype.init = function() {
@@ -729,7 +729,7 @@
       });
     } else {
       var $li = $(document.createElement("li"));
-      $li.html(options.searchResultEmpty);
+      $li.addClass("text-center fw-bold").text(options.searchResultEmpty);
       $resultList.append($li);
     }
 

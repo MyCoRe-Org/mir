@@ -3,7 +3,6 @@
   xmlns:mcracl="http://www.mycore.de/xslt/acl"
   xmlns:mcri18n="http://www.mycore.de/xslt/i18n"
   xmlns:miraccesskeyutil="http://www.mycore.de/xslt/miraccesskeyutil"
-  xmlns:mirstrutils="http://www.mycore.de/xslt/mirstrutils"
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   exclude-result-prefixes="#all">
 
@@ -55,13 +54,12 @@
   </xsl:template>
 
   <xsl:template name="displayLogin">
-    <xsl:variable name="loginURL" select="$LoginDetourURL" />
     <br></br>
-    <xsl:copy-of
-      select="
-        parse-xml-fragment(
-          mcri18n:translate-with-params('mir.loginRequiredInfo', mirstrutils:escape-xml($loginURL))
-        )/node()" />
+    <xsl:value-of select="concat(mcri18n:translate('mir.loginRequiredInfo'), ' ')" />
+    <a href="{$LoginDetourURL}">
+      <xsl:value-of select="mcri18n:translate('mir.loginRequiredInfo.link')" />
+    </a>
+    <xsl:text>.</xsl:text>
   </xsl:template>
 
   <xsl:template name="mir.printNotLoggedIn">
