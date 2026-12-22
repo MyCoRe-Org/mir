@@ -22,7 +22,7 @@
     "eslint-config-prettier": "^10.1.2",
     "eslint-plugin-prettier": "^5.2.6",
     "prettier": "3.0.0",
-    "rollup": "^2.25.0",
+    "rollup": "^5.2.0",
     "rollup-plugin-external-globals": "^0.13.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.30.1",
